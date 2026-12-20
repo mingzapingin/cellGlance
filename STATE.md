@@ -26,7 +26,15 @@ M2 progress (2026-12-20):
   present, legend click highlights one category, hover names the category, the obs table is the table view.
 - Unit tests: 237 pass, 10 skipped (CSC copy on non-CSR files), ~1.2 s. Gene reads checked against manifest column
   sums for all 28 fixtures; copy equals direct reads; X_umap coordinates checked (manifests regenerated, job 9340182).
-- Next: e2e for the plot tab (job 9340203), large-file gene timings, CHANGELOG, v0.1.0 checkpoint.
+- 1 GB file, gene colouring (job 9340280, `results/m2/large_gene.{chromium,firefox}.json`; Chromium / Firefox):
+  X_umap of 115,548 cells drawn 8.1 / 1.4 s after choosing the file (Firefox drew nothing: no WebGL, see Jobs);
+  colour by `Sample` 2.3 / 1.2 s; **first gene 21.3 / 21.0 s** (CSR scan in the browser, vs 6.3 s in Node in
+  M1); fast gene access (0.91 GB copy) ready 77 / 73 s after the first gene was asked for; **second gene 1 / 0 ms**
+  from the copy. Open timings unchanged (results/m2/large_open.*.json).
+- Open question for the checkpoint: the first gene on a big CSR file takes ~21 s in the browser (3x Node). Options
+  for later: read the scan in parallel workers, fold the first gene into the copy's first pass, or tell users the
+  first gene is slow (the status line already says "full scan").
+- Next: e2e after the WebGL fix (job 9340389), CHANGELOG, v0.1.0 checkpoint.
 
 M1 progress (2026-12-20):
 - Done: reader `src/anndata/read.ts` (layouts < 0.7, 0.7, >= 0.8); 28 synthetic fixtures from anndata 0.6.22.post1,
@@ -154,7 +162,10 @@ first load feels slow (lazy-load the worker on first drop).
   and gene colour bar render; ramp start moved off the zero grey afterwards.
 - 9340217 (13:15, `jobs/large_file.qsub` STAGES=browser, commit 608fc80): open tests passed (results/m2/
   large_open.*.json); gene test timed out on a test bug (its locator matched a <select> option). Fixed.
-- 9340280 (13:23, same, after the fix): gene timings on the 1 GB file.
+- 9340280 (13:23, same, after the fix, commit 83331d1): scc-pi1, exit 1. Chromium: all passed. Firefox: timings
+  written but the test failed on a page error: headless Firefox on a GPU-less node refuses WebGL 2, and the plot
+  stayed blank with no message. Fixed (message shown; tests enable Firefox's software WebGL).
+- 9340389 (13:28, `jobs/playwright.qsub`): e2e after the WebGL fix.
 - 9340060 (2026-12-20 12:26, `jobs/make_fixtures.qsub`): built 5 envs and fixtures, scc-pi1, ~5 min, exit 0.
   conda create 24-59 s and pip 22-37 s per env.
 - 9340087 (12:34, same, after the layers[None] manifest fix): envs reused, ~1.5 min, exit 0. 28 fixtures, 1.8 MB.

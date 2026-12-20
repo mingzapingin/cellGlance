@@ -1,0 +1,22 @@
+{
+ "command": "LARGE_H5AD=... npx playwright test e2e/large.spec.ts (jobs/large_file.qsub)",
+ "git_commit": "83331d1b02b16cad689daf96ed69d45183945a68",
+ "input": {
+  "file": "cxg_heart_endothelial.h5ad",
+  "sha256": "e68c7982da432510aae3cb20837e06392e1deba53c686d4cd122b53dad0acacc"
+ },
+ "browser": "firefox 162.0.1",
+ "plot": "X_umap scatter plot of 115,548 cells",
+ "embedding_ms": 1444,
+ "obs_colour_column": "Sample",
+ "obs_colour_ms": 1172,
+ "first_gene_ms": 23261,
+ "first_gene_reported_ms": 21000,
+ "copy_status": "Fast gene access ready.",
+ "copy_ready_ms_from_first_gene": 73035,
+ "copy_wait_after_first_gene_ms": 49763,
+ "second_gene_reported_ms": 0,
+ "page_errors": [
+  "Failed to create WebGL context: WebGL creation failed: \n* AllowWebgl2:false restricts context creation on this system. ()"
+ ]
+}
