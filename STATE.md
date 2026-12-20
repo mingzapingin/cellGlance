@@ -182,6 +182,8 @@ first load feels slow (lazy-load the worker on first drop).
 - 9340389 (13:28, `jobs/playwright.qsub`): Firefox plot tests failed: `webgl.force-enabled` does not give
   headless Firefox WebGL 2 on SCC nodes; the new message showed correctly. Tests now branch on WebGL 2.
 - 9340395 (13:32, same): **16/16 passed (chromium + firefox)**, 19 s wall, exit 0.
+- 9340899 (14:00, same, after the scanpy palette change): 16/16 passed, exit 0. Local tag `v0.1.0` (never pushed)
+  moved from 8a3ec87 to the commit after this one.
 - 9340060 (2026-12-20 12:26, `jobs/make_fixtures.qsub`): built 5 envs and fixtures, scc-pi1, ~5 min, exit 0.
   conda create 24-59 s and pip 22-37 s per env.
 - 9340087 (12:34, same, after the layers[None] manifest fix): envs reused, ~1.5 min, exit 0. 28 fixtures, 1.8 MB.
