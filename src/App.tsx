@@ -36,7 +36,7 @@ export default function App() {
   return (
     <div className="app">
       <header>
-        <h1>h5ad viewer</h1>
+        <h1>cellGlance</h1>
         <p className="tagline">
           Open an <code>.h5ad</code> file in your browser. Nothing is uploaded: the file never leaves your
           computer.

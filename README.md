@@ -1,7 +1,9 @@
-# h5ad-viewer (working name)
+# cellGlance
 
 Open an `.h5ad` file in your browser and explore it: embeddings, metadata, gene expression. Nothing is uploaded;
 the file never leaves your computer.
+
+Site: https://mingzapingin.github.io/cellGlance/ (from v0.0.1). Code: https://github.com/mingzapingin/cellGlance
 
 Status: M0 (skeleton). Today it opens a file and prints its HDF5 group tree (groups, datasets, shapes, dtypes and
 anndata encodings). See `PLAN.md` for the roadmap, `STATE.md` for progress and `CHANGELOG.md` for releases.

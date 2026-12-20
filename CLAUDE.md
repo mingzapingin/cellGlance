@@ -1,4 +1,4 @@
-# viewer: browser h5ad viewer
+# viewer (cellGlance): browser h5ad viewer
 
 A static website that opens `.h5ad` files entirely in the browser. Roadmap: `PLAN.md`. Where things stand,
 decisions and open questions: `STATE.md` (read it first, update it after every step).

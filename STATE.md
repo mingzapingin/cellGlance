@@ -38,8 +38,9 @@ first load feels slow (lazy-load the worker on first drop).
 ## Next (M0 remaining)
 1. Researcher tries the local build (preview server on scc1, reached by SSH tunnel; see session notes).
 2. (done) D3: GitHub Pages.
-3. Researcher creates an empty public GitHub repo `h5ad-viewer` (no README/licence/gitignore) and sets
-   Settings → Pages → Source: GitHub Actions; agent adds the remote and pushes `main` on the go-ahead.
+3. (done) Researcher created https://github.com/mingzapingin/cellGlance (public, empty, 2026-12-20).
+   Still needed: Settings → Pages → Source: GitHub Actions (not enabled at 2026-12-20 check); then the agent pushes
+   `main` (SSH from SCC authenticates as mingzapingin).
 4. CI green → site live → move CHANGELOG Unreleased to 0.0.1 → tag `v0.0.1` → push tag.
 
 ## Decisions
@@ -55,8 +56,9 @@ first load feels slow (lazy-load the worker on first drop).
 - 2026-12-20: Playwright added at M0 rather than M2, to test the worker/WORKERFS path in real browsers and to
   answer the plan's "does Playwright run on SCC" check.
 - 2026-12-20 (D4, researcher): code licence MIT. `LICENSE` added (copyright line "Kimhun", from git user.name).
-- 2026-12-20 (D5, researcher): name `h5ad-viewer` for now (repo and package name; free on npm 2026-12-20).
-  Final name still open before `v0.1.0`; a rename after Pages is live changes the public URL once.
+- 2026-12-20 (D5, researcher): name **cellGlance** (repo `mingzapingin/cellGlance`, npm package `cellglance`, free
+  on npm 2026-12-20; replaces the interim `h5ad-viewer`). Site URL https://mingzapingin.github.io/cellGlance/.
+  The local folder stays `/projectnb/siggers/kimhun/viewer` (SCC-A1 start path unchanged).
 - 2026-12-20 (researcher): run the app locally first; then the researcher creates the GitHub repo and the agent adds
   the remote and pushes (push = first deploy, only on the researcher's go-ahead).
 - 2026-12-20 (D3, researcher): hosting on GitHub Pages via GitHub Actions. Move to Cloudflare Pages only if
