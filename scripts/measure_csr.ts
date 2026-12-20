@@ -99,10 +99,12 @@ for (const mode of MODES) {
   }
 }
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]
-f.close()
-
+// dataset details must be read before the file is closed (job 9340099 crashed reading them after)
 const indexBytes = indices.metadata.size
 const dataBytes = data.metadata.size
+const compression = indices.filters.map((x) => x.name)
+f.close()
+
 const result = {
   command: `node scripts/measure_csr.ts ${file} ${out} ${CHUNK}`,
   git_commit: execSync('git rev-parse HEAD').toString().trim(),
@@ -114,7 +116,7 @@ const result = {
   nnz,
   index_dtype_bytes: indexBytes,
   data_dtype_bytes: dataBytes,
-  compression: indices.filters.map((x) => x.name),
+  compression,
   chunk_entries: CHUNK,
   indptr_read_ms: Math.round(indptrMs),
   scans,
