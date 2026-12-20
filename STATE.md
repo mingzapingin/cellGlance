@@ -4,7 +4,7 @@
 M0 in progress. **Stopped at the M0 checkpoint (2026-12-20): everything local is done; publishing needs the
 researcher** (GitHub repo, licence, push = first deploy). See "Checkpoint questions" below.
 
-Done locally (commit 20d8961 and after):
+Done locally (commit a2feaff and after):
 - Node toolchain: Node 26.15.1 LTS in `.conda/` (D1 option 1). `env/make_node_env.sh` recreates it; `.nvmrc` pins
   the same version for CI. `source env/activate.sh` puts it on PATH.
 - Vite 8 + React 19 + TypeScript app (create-vite 9.4.1, react-ts). Page: drop or pick a file → Web Worker mounts it
@@ -65,6 +65,11 @@ first load feels slow (lazy-load the worker on first drop).
   researcher does every push** (push to `main` = deploy).
 - 2026-12-20 (D3, researcher): hosting on GitHub Pages via GitHub Actions. Move to Cloudflare Pages only if
   threaded WASM (COOP/COEP headers) or PR preview URLs become necessary.
+- 2026-12-20 (researcher, explicit one-time exception to "never rewrite history", before anything was pushed): the
+  8 unpushed commits were rewritten so author and committer use the GitHub noreply address
+  (`81660117+mingzapingin@users.noreply.github.com`) instead of the personal email; contents unchanged (same tree).
+  Repo-local `git config user.email` is set to the noreply address for future commits. Commit ids changed (M0
+  skeleton is now a2feaff; job logs 9339421/9339429 show the old id 20d8961).
 - 2026-12-20: Vite `base: './'` (relative asset paths) so the build works under any Pages sub-path, whatever the
   repo is called.
 
