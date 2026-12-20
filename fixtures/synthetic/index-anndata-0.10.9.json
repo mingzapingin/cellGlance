@@ -1,0 +1,52 @@
+{
+ "files": [
+  {
+   "bytes": 74176,
+   "file": "ad0.10.9_csr.h5ad",
+   "sha256": "78d77447c60da4d836586ec39bfd0fcd03e17c2a51febea39a52789e58e3f03f",
+   "variant": "csr"
+  },
+  {
+   "bytes": 35480,
+   "file": "ad0.10.9_dense.h5ad",
+   "sha256": "c5a4a8568275e780daec719c30dc2976dce15ca30e41e949466cb002777bb17f",
+   "variant": "dense"
+  },
+  {
+   "bytes": 43600,
+   "file": "ad0.10.9_csc.h5ad",
+   "sha256": "f350be33dbf4dedb351c0ead8746b5a11f3a2d68f63c9aa515280fb95533b09f",
+   "variant": "csc"
+  },
+  {
+   "bytes": 117712,
+   "file": "ad0.10.9_gzip.h5ad",
+   "sha256": "6c06c5134e1813dbc0d87a097b12d783882e041e1378bd2ae5a79061050e0c1a",
+   "variant": "gzip"
+  },
+  {
+   "bytes": 119856,
+   "file": "ad0.10.9_lzf.h5ad",
+   "sha256": "ea8e112ae17340f8c9f38381351691bdfcbae700ef51a5866696199f34abf0c7",
+   "variant": "lzf"
+  },
+  {
+   "bytes": 58008,
+   "file": "ad0.10.9_nullable.h5ad",
+   "sha256": "415d3fa36bb4042c7e7bea1f13645ea86254fd4ba1e2c6ec525254747e4c3827",
+   "variant": "nullable"
+  }
+ ],
+ "generator": "fixtures/make_fixtures.py",
+ "seed": 0,
+ "skipped": [],
+ "versions": {
+  "anndata": "0.10.9",
+  "h5py": "3.12.1",
+  "hdf5": "1.14.4",
+  "numpy": "1.26.4",
+  "pandas": "2.2.3",
+  "python": "3.12.16",
+  "scipy": "1.14.1"
+ }
+}

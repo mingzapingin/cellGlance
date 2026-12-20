@@ -1,0 +1,14 @@
+anndata==0.8.0
+h5py==3.7.0
+natsort==8.4.0
+numpy==1.23.5
+packaging @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_packaging_hc364b38_1795582404/work
+pandas==1.5.3
+pip @ file:///home/conda/feedstock_root/build_artifacts/pip_1785914405025/work
+python-dateutil==3.0.0
+pytz==2026.6
+scipy==1.9.3
+setuptools==84.0.0
+six==1.17.0
+tzdata==2026.6
+wheel==0.48.0

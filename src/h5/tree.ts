@@ -1,6 +1,7 @@
 // Walk an open HDF5 file and describe its structure: groups, datasets, shapes, dtypes, attribute names.
 // Structure only — no dataset values are read. Works on h5wasm objects from the browser or the Node build.
 import type { Dataset, Entity, Group } from 'h5wasm'
+import { metaDtype } from './dtype'
 
 export type NodeKind = 'group' | 'dataset' | 'soft-link' | 'external-link' | 'datatype' | 'other'
 
@@ -10,7 +11,7 @@ export interface TreeNode {
   kind: NodeKind
   /** Dataset shape; null for scalar datasets. */
   shape?: number[] | null
-  /** Short dtype string, e.g. "<f4", "S10", "compound". */
+  /** Short dtype string, e.g. "<f4", "S10", "bool", "compound". */
   dtype?: string
   /** Attribute names on this object. */
   attrs: string[]
@@ -29,17 +30,6 @@ export interface WalkLimits {
 }
 
 export const DEFAULT_LIMITS: WalkLimits = { maxNodes: 5000, maxDepth: 12 }
-
-export function formatDtype(dtype: Dataset['dtype']): string {
-  if (typeof dtype === 'string') return dtype
-  if (Array.isArray(dtype)) {
-    // ArrayDtype is [base, shape]; CompoundDtype is a list of members
-    return typeof dtype[0] === 'string' ? `array<${dtype[0]}>` : 'compound'
-  }
-  if ('compound_type' in dtype) return 'compound'
-  if ('array_type' in dtype) return 'array'
-  return 'other'
-}
 
 function readEncoding(obj: Group | Dataset): string | undefined {
   const attr = obj.attrs['encoding-type']
@@ -88,7 +78,7 @@ export function walkTree(root: Group, limits: WalkLimits = DEFAULT_LIMITS): Tree
           path,
           kind: 'dataset',
           shape: ds.shape,
-          dtype: formatDtype(ds.dtype),
+          dtype: metaDtype(ds.metadata),
           attrs: Object.keys(ds.attrs),
           encoding: readEncoding(ds),
         }

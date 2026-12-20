@@ -96,3 +96,166 @@ footer {
   font-size: 0.8rem;
   opacity: 0.6;
 }
+
+.dropzone.compact {
+  min-height: 0;
+  padding: 0.5rem;
+  font-size: 0.9rem;
+}
+
+h2 small {
+  font-weight: normal;
+  opacity: 0.65;
+}
+
+.meta {
+  opacity: 0.65;
+}
+
+.warnings {
+  border-left: 3px solid #bf8700;
+  background: rgba(191, 135, 0, 0.1);
+  padding: 0.4rem 0.75rem;
+  margin: 0.5rem 0;
+  list-style: none;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid #8c959f66;
+  margin-bottom: 0.75rem;
+}
+
+.tabs button {
+  font: inherit;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+  color: inherit;
+  text-transform: none;
+}
+
+.tabs button[aria-selected='true'] {
+  border-bottom-color: #0969da;
+  font-weight: 600;
+}
+
+.summary dl {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 0.4rem 1rem;
+  margin: 0;
+}
+
+.summary dt {
+  font-weight: 600;
+}
+
+.summary dd {
+  margin: 0;
+}
+
+.headline {
+  font-size: 1.1rem;
+}
+
+.chips,
+.plain {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.chip {
+  border: 1px solid #8c959f66;
+  border-radius: 999px;
+  padding: 0 0.55rem;
+  font-size: 0.85rem;
+}
+
+.chip.kind-categorical {
+  border-color: rgba(130, 80, 223, 0.6);
+}
+
+.chip.kind-unknown {
+  border-color: #cf222e;
+}
+
+.table-scroll {
+  height: min(65vh, 600px);
+  overflow: auto;
+  border: 1px solid #8c959f66;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  background: Canvas;
+  border-bottom: 1px solid #8c959f66;
+}
+
+.th button {
+  font: inherit;
+  font-weight: 600;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 0.35rem 0.5rem;
+  cursor: pointer;
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tbody {
+  position: relative;
+}
+
+.tr {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+}
+
+.td {
+  flex: none;
+  padding: 0.25rem 0.5rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+}
+
+.th {
+  flex: none;
+  box-sizing: border-box;
+}
+
+.td.index {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.td.missing {
+  opacity: 0.45;
+}

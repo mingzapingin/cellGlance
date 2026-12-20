@@ -41,10 +41,10 @@ describe('walkTree', () => {
       const X = find(tree, '/X')!
       expect(X.encoding).toBe('csr_matrix')
       expect(X.attrs).toContain('shape')
-      expect(find(tree, '/X/data')).toMatchObject({ kind: 'dataset', shape: [3], dtype: '<f' })
+      expect(find(tree, '/X/data')).toMatchObject({ kind: 'dataset', shape: [3], dtype: '<f4' })
 
       expect(find(tree, '/obs')?.encoding).toBe('dataframe')
-      expect(find(tree, '/obsm/X_umap')).toMatchObject({ kind: 'dataset', shape: [3, 2], dtype: '<d' })
+      expect(find(tree, '/obsm/X_umap')).toMatchObject({ kind: 'dataset', shape: [3, 2], dtype: '<f8' })
       expect(countNodes(tree)).toBe(9) // root, X(+3), obs(+1), obsm(+1)
     } finally {
       f.close()
