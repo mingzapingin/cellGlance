@@ -64,3 +64,11 @@ describe('continuous', () => {
     expect(Array.from(valueOrder([3, NaN, 1, 2]))).toEqual([1, 2, 3, 0])
   })
 })
+
+describe('sequential ramp', () => {
+  it('starts clear of the zero grey in both modes', () => {
+    expect(SEQUENTIAL.light[0]).toBe('#84b9f3')
+    expect(SEQUENTIAL.dark[0]).toBe('#1757ac')
+    expect(SEQUENTIAL.dark.at(-1)).toBe('#cce3fd')
+  })
+})

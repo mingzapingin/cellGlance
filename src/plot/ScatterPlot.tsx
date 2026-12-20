@@ -15,7 +15,7 @@ export interface ScatterProps {
 }
 
 function pointRadius(n: number): number {
-  return n < 5_000 ? 3 : n < 50_000 ? 2 : n < 300_000 ? 1.4 : 1
+  return n < 5_000 ? 4 : n < 50_000 ? 2 : n < 300_000 ? 1.4 : 1
 }
 
 /** View that fits all points in the canvas. */

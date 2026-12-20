@@ -14,7 +14,7 @@ export const CATEGORICAL: Record<Mode, string[]> = {
   dark: ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'],
 }
 
-/** Blue ramp, near-surface step first. Dark mode runs the same ramp from dark to light. */
+/** Blue ramp (steps 100-700 of the reference palette), lightest first. */
 const BLUE = [
   '#cce3fd',
   '#b6d5f8',
@@ -30,9 +30,11 @@ const BLUE = [
   '#0f4a96',
   '#0e3d7e',
 ]
+/** Low end first. The step nearest the surface is held off it (light: from step 250; dark: from step 600), so
+ * the smallest non-zero value still stands apart from the grey used for zero and missing. */
 export const SEQUENTIAL: Record<Mode, string[]> = {
-  light: BLUE,
-  dark: [...BLUE].reverse(),
+  light: BLUE.slice(3),
+  dark: BLUE.slice(0, 11).reverse(),
 }
 
 /** "Other" categories and zero expression: recessive greys that sit back from the surface. */
