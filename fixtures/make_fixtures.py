@@ -182,7 +182,10 @@ def describe(adata):
         else:
             a = np.asarray(v)
             obsm.append({"key": key, "kind": "array", "shape": [int(x) for x in a.shape], "dtype": str(a.dtype)})
+    umap = np.asarray(adata.obsm["X_umap"]) if "X_umap" in adata.obsm.keys() else None
     return {
+        # embedding coordinates, so the viewer's embedding reader can be checked value by value
+        "obsm_X_umap": None if umap is None else [[round(float(a), 5), round(float(b), 5)] for a, b in umap[:, :2]],
         "n_obs": int(adata.n_obs),
         "n_vars": int(adata.n_vars),
         "obs_names": [str(x) for x in adata.obs_names],

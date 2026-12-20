@@ -76,4 +76,6 @@ export interface DataFrameTable {
   /** Row names (the dataframe index). */
   index: string[]
   columns: { info: ColumnInfo; data: ColumnData }[]
+  /** Per categorical column, the colours the file stores in `uns/<column>_colors` (obs only). */
+  colors?: Record<string, string[]>
 }

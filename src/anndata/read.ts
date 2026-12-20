@@ -118,13 +118,18 @@ const SUPPORTED_FILTERS = new Set([1, 2, 3, 4, 5, 6, 32000])
 
 export class UnsupportedFilterError extends Error {}
 
-/** Read a dataset's values, refusing compression we cannot decode: h5wasm would crash instead of failing cleanly. */
-export function readValue(ds: Dataset): unknown {
+/** Throw a clear error if a dataset uses compression we cannot decode: h5wasm would crash instead. */
+export function checkFilters(ds: Dataset): void {
   const bad = ds.filters.filter((f) => !SUPPORTED_FILTERS.has(f.id))
   if (bad.length) {
     const names = bad.map((f) => FILTER_NAMES[f.id] ?? f.name ?? `filter ${f.id}`).join(', ')
     throw new UnsupportedFilterError(`${ds.path}: compression "${names}" is not supported yet`)
   }
+}
+
+/** Read a dataset's values after checking its compression. */
+export function readValue(ds: Dataset): unknown {
+  checkFilters(ds)
   return ds.value
 }
 
@@ -450,10 +455,46 @@ export function summarize(root: Group): AnnDataSummary {
   }
 }
 
-/** Read the index and every column of `obs` or `var`. A column that cannot be read becomes kind "unknown". */
-export function readTable(root: Group, which: 'obs' | 'var'): DataFrameTable {
+export type FrameName = 'obs' | 'var' | 'raw-var'
+
+function framePath(which: FrameName, layout: Layout): string {
+  if (which === 'raw-var') return layout === 'anndata<0.7' ? 'raw.var' : 'raw/var'
+  return which
+}
+
+/** Colours the file stores for a categorical column (`uns/<name>_colors`), when they match its categories. */
+function unsColors(root: Group, table: DataFrameTable): Record<string, string[]> {
+  const out: Record<string, string[]> = {}
+  for (const { info, data } of table.columns) {
+    if (data.kind !== 'categorical') continue
+    const ds = getEntity(root, `uns/${info.name}_colors`)
+    if (!isDataset(ds)) continue
+    try {
+      const colors = toStrings(readValue(ds))
+      if (
+        colors.length >= data.categories.length &&
+        colors.every((c) => /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(c))
+      ) {
+        out[info.name] = colors.slice(0, data.categories.length)
+      }
+    } catch {
+      // unreadable colours are not worth a warning: the default palette applies
+    }
+  }
+  return out
+}
+
+/** Read the index and every column of `obs`, `var` or `raw`'s var. A column that cannot be read becomes kind
+ * "unknown". */
+export function readTable(root: Group, which: FrameName): DataFrameTable {
+  const t = readFrame(root, which)
+  if (which === 'obs') t.colors = unsColors(root, t)
+  return t
+}
+
+function readFrame(root: Group, which: FrameName): DataFrameTable {
   const layout = detectLayout(root)
-  const e = getEntity(root, which)
+  const e = getEntity(root, framePath(which, layout))
   if (layout === 'anndata<0.7' && isDataset(e)) {
     const { indexField, members } = legacyFrame(e)
     const rows = (readValue(e) ?? []) as unknown[][]
