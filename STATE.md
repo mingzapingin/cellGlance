@@ -148,7 +148,13 @@ first load feels slow (lazy-load the worker on first drop).
 ## Jobs
 - 9340182 (2026-12-20 13:05, `jobs/make_fixtures.qsub`): regenerate manifests with X_umap coordinates; 81 s wall,
   exit 0.
-- 9340203 (13:13, `jobs/playwright.qsub`): smoke tests + new plot tab tests; running at 13:14 on scc-pi3.
+- 9340203 (13:13, `jobs/playwright.qsub`): 8 passed, 6 plot tests failed on a test bug (origin computed before
+  navigation, so the page's own URL counted as foreign). Fixed.
+- 9340224 (13:17, same): **14/14 passed (chromium + firefox)**, 21 s wall. Screenshots reviewed: legend highlight
+  and gene colour bar render; ramp start moved off the zero grey afterwards.
+- 9340217 (13:15, `jobs/large_file.qsub` STAGES=browser, commit 608fc80): open tests passed (results/m2/
+  large_open.*.json); gene test timed out on a test bug (its locator matched a <select> option). Fixed.
+- 9340280 (13:23, same, after the fix): gene timings on the 1 GB file.
 - 9340060 (2026-12-20 12:26, `jobs/make_fixtures.qsub`): built 5 envs and fixtures, scc-pi1, ~5 min, exit 0.
   conda create 24-59 s and pip 22-37 s per env.
 - 9340087 (12:34, same, after the layers[None] manifest fix): envs reused, ~1.5 min, exit 0. 28 fixtures, 1.8 MB.
