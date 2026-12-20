@@ -3,4 +3,31 @@
 Open an `.h5ad` file in your browser and explore it: embeddings, metadata, gene expression. Nothing is uploaded;
 the file never leaves your computer.
 
-Status: planning. See `PLAN.md` for the roadmap and `STATE.md` for progress.
+Status: M0 (skeleton). Today it opens a file and prints its HDF5 group tree (groups, datasets, shapes, dtypes and
+anndata encodings). See `PLAN.md` for the roadmap, `STATE.md` for progress and `CHANGELOG.md` for releases.
+
+## Privacy
+
+The file is read inside your browser by a Web Worker, which reads only the parts it needs from disk. No file
+contents, file names, gene names or cell names are sent anywhere, and the site has no analytics.
+
+## Development
+
+Requires Node `>=22.12` (the version used in CI is in `.nvmrc`).
+
+```bash
+npm ci
+npm run dev      # dev server
+npm test         # unit tests (Vitest)
+npm run lint     # oxlint + prettier --check
+npm run build    # production build into dist/
+npm run e2e      # browser smoke tests (Playwright; run `npx playwright install` first)
+```
+
+On the BU SCC: `source env/activate.sh` first (Node from the project's `.conda/` env, caches inside the repo), and
+run `npm run e2e` through `jobs/playwright.qsub`, not on a login node.
+
+## Acknowledgements
+
+HDF5 reading uses [h5wasm](https://github.com/usnistgov/h5wasm), developed at the National Institute of Standards
+and Technology (NIST).

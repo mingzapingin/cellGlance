@@ -1,0 +1,15 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Drop zone and file picker for `.h5ad` files.
+- Web Worker that mounts the chosen file lazily (h5wasm, WORKERFS) and lists its HDF5 structure: groups, datasets,
+  shapes, dtypes, attribute names and anndata `encoding-type`.
+- Clear error message for files that are not HDF5.
+- CI: lint, unit tests and build on every push and pull request; deploy to GitHub Pages from `main`.

@@ -2,9 +2,9 @@
 # Install Playwright browsers (into .cache/) and run the browser smoke tests on a compute node, to check whether
 # Playwright works on SCC at all (PLAN.md M0). Rules: SCC-C1..C5 in /projectnb/siggers/kimhun/shared/scc-controls/RULES.md
 #
-# Sizing basis (SCC-C3): no measured run yet. Estimate: browser download ~2-3 min (~600 MB), build ~2 s,
-#   4 browser tests ~1 min, so ~5 min; my estimates run ~3x low and x2 headroom -> h_rt 30 min.
-#   Memory: two headless browsers + vite preview, ~2-3 GB peak -> 2 slots x 3G = 6 GB.
+# Sizing basis (SCC-C3): measured, job 9339421 (2 slots): browser install 40 s (first time; later runs skip it),
+#   tests 11 s wall, 0.24 GB peak per process (/usr/bin/time %M; browsers run as children, so allow more).
+#   Whole job < 1 min -> h_rt 15 min keeps wide headroom for a slow download; 2 slots x 2G = 4 GB.
 # Paths (SCC-C1): everything below is under /projectnb; nothing in /scratch, /tmp or the session scratchpad,
 #   and nothing here is moved while the job is queued.
 # Before first use (SCC-C2): qsub -w v <this file>  -> must say "found suitable queue(s)".
@@ -12,8 +12,8 @@
 #$ -P siggers
 #$ -N viewer-e2e
 #$ -pe omp 2
-#$ -l h_rt=00:30:00
-#$ -l mem_per_core=3G
+#$ -l h_rt=00:15:00
+#$ -l mem_per_core=2G
 #$ -j y
 #$ -o /projectnb/siggers/kimhun/viewer/logs/$JOB_NAME.o$JOB_ID
 #$ -wd /projectnb/siggers/kimhun/viewer
@@ -30,8 +30,11 @@ echo "stage 1 install browsers $(date +%T)"
 /usr/bin/time -f "install: %e s wall, %M KB peak" npx playwright install chromium firefox
 
 echo "stage 2 run smoke tests $(date +%T)"
+# Playwright's Firefox build needs GLIBCXX_3.4.26; AlmaLinux 8's /lib64/libstdc++ stops at 3.4.25 (job 9339421).
+# The .conda env's libstdc++ (from conda-forge, pulled in by nodejs) is newer.
 set +e
-/usr/bin/time -f "e2e: %e s wall, %M KB peak" npx playwright test
+LD_LIBRARY_PATH="$PWD/.conda/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+  /usr/bin/time -f "e2e: %e s wall, %M KB peak" npx playwright test
 status=$?
 set -e
 echo "playwright exit status: $status"

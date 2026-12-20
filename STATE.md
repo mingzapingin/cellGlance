@@ -1,34 +1,69 @@
 # State
 
 ## Current step
-M0 not started. Repo created 2026-12-20 with plan and project files only (no app code, nothing installed).
-Next: answer D1–D3 below, then do M0 from `PLAN.md`.
+M0 in progress. **Stopped at the M0 checkpoint (2026-12-20): everything local is done; publishing needs the
+researcher** (GitHub repo, licence, push = first deploy). See "Checkpoint questions" below.
+
+Done locally (commit 20d8961 and after):
+- Node toolchain: Node 26.15.1 LTS in `.conda/` (D1 option 1). `env/make_node_env.sh` recreates it; `.nvmrc` pins
+  the same version for CI. `source env/activate.sh` puts it on PATH.
+- Vite 8 + React 19 + TypeScript app (create-vite 9.4.1, react-ts). Page: drop or pick a file → Web Worker mounts it
+  with h5wasm WORKERFS → HDF5 tree (groups, datasets, shape, dtype, attribute names, anndata `encoding-type`).
+- Unit tests (Vitest, `src/h5/tree.test.ts`) on a tiny synthetic file written by h5wasm's Node build
+  (`tests/tinyFile.ts`). Browser smoke tests (Playwright, `e2e/smoke.spec.ts`): open file, tree shown, no
+  cross-origin requests; non-HDF5 file gives an error.
+- CI workflow `.github/workflows/ci.yml`: lint, unit tests, build, Playwright (chromium + firefox); deploy `dist/` to
+  GitHub Pages on push to `main`. Not yet run (no remote).
+- README (privacy, dev commands, h5wasm/NIST acknowledgement), CHANGELOG (Unreleased section for 0.0.1).
+
+Login-node timings (first runs, 2026-12-20, scc1): conda env create < 1 min; `npm install` 4.8 s wall (28
+packages, then +h5wasm 1.1 s, +vitest/prettier 2.3 s; node_modules 69 MB); `npm test` 2.2 s wall; `npm run build`
+1.3 s wall. All light (SCC-B1).
+
+Playwright on SCC: works through `qsub` (jobs 9339421, 9339429). Playwright warns AlmaLinux 8 is unsupported and
+uses its Ubuntu 24.04 builds; Chromium runs as is, Firefox needs the conda env's newer libstdc++ (the job sets it).
+Browsers live in `.cache/ms-playwright` (~600 MB, git-ignored).
+
+Build size: main JS 221 kB (69 kB gzip); worker 4.8 MB (h5wasm embeds its wasm as one JS file). Revisit at M1 if
+first load feels slow (lazy-load the worker on first drop).
+
+## Checkpoint questions (for the researcher)
+See the session summary; answers go into Decisions below.
 
 ## Decisions
 - 2026-12-20: Build the general drag-and-drop h5ad viewer first; the 3D serial-section viewer becomes a later mode
   (M6), not a separate project. Goal includes practising hosting and maintenance. (Researcher, in the t-cell
   session.)
 - 2026-12-20: Test data is synthetic fixtures plus public files with recorded licences; never lab data.
+- 2026-12-20 (D1, recommended option taken per "don't stop to ask what a rule answers"; reversible): Node 26.15.1
+  LTS in a project-local conda env. Checked: Vite 8.4.4 needs Node `^20.19 || >=22.12`, Vitest 5.1.2 needs
+  `^22.12 || ^24 || >=26`; SCC's newest module is 20.12.2, too old.
+- 2026-12-20: Linter is oxlint (the create-vite 9 template default) instead of ESLint as PLAN.md said: one tool
+  fewer, same role. Prettier kept for formatting (Markdown excluded: docs are hand-wrapped).
+- 2026-12-20: Playwright added at M0 rather than M2, to test the worker/WORKERFS path in real browsers and to
+  answer the plan's "does Playwright run on SCC" check.
+- 2026-12-20: Vite `base: './'` (relative asset paths) so the build works under any Pages sub-path, whatever the
+  repo is called.
 
 ## Open decisions (recommendation first)
-- **D1. Node toolchain on SCC.** The newest SCC module is `nodejs/20.12.2`, which is likely below what current Vite
-  needs (check Vite's stated minimum at M0).
-  1. Project-local conda env with Node 22 LTS in `.conda/` (recommended: matches lab env rules, no `$HOME` use)
-  2. `module load nodejs/20.12.2` and pin an older Vite that supports it
-  3. Develop on the laptop only; SCC copy just for agent sessions
 - **D2. Where the dev server runs.**
   1. Laptop clone for interactive work, SCC for agent sessions; GitHub as the sync point (recommended: a web app
      wants a local browser)
   2. SCC dev server viewed through an OnDemand desktop session
 - **D3. Hosting.**
-  1. GitHub Pages + GitHub Actions (recommended: one account, simplest)
+  1. GitHub Pages + GitHub Actions (recommended: one account, simplest) — the workflow is written for this.
   2. Cloudflare Pages (PR preview URLs and custom headers; more setup)
 - **D4. Licence for the code.** 1. MIT (recommended: permissive, usual for viewers) 2. BSD-3-Clause 3. GPL-3.0.
-  No LICENSE file until decided.
+  No LICENSE file until decided. (h5wasm's NIST licence is permissive and asks for acknowledgement: done in README.)
 - **D5. Name.** `viewer` is a placeholder; pick a name before M2 (`v0.1.0` announcement). Check that it is free on
-  GitHub and npm.
+  GitHub and npm. The GitHub repo name sets the Pages URL (`<user>.github.io/<repo>/`), so choosing it at M0
+  avoids a URL change later.
 - **D6. MCP row (SCC-A3).** This repo needs a row in `scc-controls/mcp/repos.yaml`, written by the scc-controls
   owner. Recommended: `paperclip: "no", literature: allowed` (a software project; web docs are enough).
 
 ## Jobs
-None.
+- 9339421 (2026-12-20 10:08, `jobs/playwright.qsub`): install Playwright browsers into `.cache/` and run the smoke
+  tests on a compute node. Ran 10:09:14 on scc-pi1, 44 s wall, exit 1. Chromium: 2/2 passed. Firefox: failed to
+  launch, `/lib64/libstdc++.so.6: GLIBCXX_3.4.26 not found` (AlmaLinux 8 system lib stops at 3.4.25).
+- 9339429 (2026-12-20 10:11, same job, with `.conda/lib` on `LD_LIBRARY_PATH` for the test step): ran 10:12:13 on
+  scc-pi4, exit 0. **4/4 passed (chromium + firefox), 19 s wall.**
