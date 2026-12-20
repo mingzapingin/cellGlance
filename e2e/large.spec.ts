@@ -94,10 +94,11 @@ test('colours a large file: embedding, a categorical column, genes before and af
 
   // first gene: read from the file (a full scan for CSR), while the copy starts in the background
   const search = page.getByLabel('Search a gene')
+  const suggestions = page.getByRole('listbox', { name: 'Matching genes' }).getByRole('option')
   const status = page.getByRole('status').filter({ hasText: 'from ' })
   const t2 = Date.now()
   await search.fill('ENSG')
-  await page.getByRole('option').first().click({ timeout: 300_000 })
+  await suggestions.first().click({ timeout: 300_000 })
   await expect(status).toContainText('Read in', { timeout: 300_000 })
   const firstGeneMs = Date.now() - t2
   const firstGeneReported = reportedMs(await status.textContent())
@@ -113,7 +114,7 @@ test('colours a large file: embedding, a categorical column, genes before and af
 
   // second gene, from the copy if it was built
   await search.fill('ENSG')
-  await page.getByRole('option').nth(1).click()
+  await suggestions.nth(1).click()
   await expect(status).toContainText('Read in', { timeout: 300_000 })
   const secondGeneReported = reportedMs(await status.textContent())
 
