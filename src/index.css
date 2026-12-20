@@ -259,3 +259,216 @@ h2 small {
 .td.missing {
   opacity: 0.45;
 }
+
+/* ---------------------------------------------------------------- file header, footer */
+
+.file-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+button.secondary {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid rgb(127 127 127 / 0.4);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+footer a {
+  color: inherit;
+}
+
+/* ---------------------------------------------------------------- embedding plot */
+
+.plot-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  grid-template-areas:
+    'controls controls'
+    'plot side';
+  gap: 0.75rem 1rem;
+}
+
+@media (max-width: 720px) {
+  .plot-panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'controls' 'plot' 'side';
+  }
+}
+
+.plot-controls {
+  grid-area: controls;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.plot-controls select,
+.plot-controls input {
+  font: inherit;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid rgb(127 127 127 / 0.4);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+}
+
+.plot-controls select option {
+  background: Canvas;
+  color: CanvasText;
+}
+
+.gene-search {
+  position: relative;
+}
+
+.gene-search input {
+  width: 14rem;
+}
+
+.suggestions {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  left: 0;
+  min-width: 100%;
+  margin: 2px 0 0;
+  padding: 0.25rem 0;
+  list-style: none;
+  background: Canvas;
+  border: 1px solid rgb(127 127 127 / 0.4);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+}
+
+.suggestions li.meta {
+  padding: 0.2rem 0.6rem;
+}
+
+.suggestions button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  padding: 0.2rem 0.6rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.suggestions button:hover,
+.suggestions button:focus-visible {
+  background: rgb(127 127 127 / 0.15);
+}
+
+.plot-area {
+  grid-area: plot;
+  position: relative;
+  height: min(70vh, 640px);
+  min-height: 320px;
+  border: 1px solid rgb(127 127 127 / 0.25);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.scatter {
+  position: absolute;
+  inset: 0;
+}
+
+.plot-area > p {
+  padding: 1rem;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  max-width: 320px;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.8rem;
+  background: Canvas;
+  color: CanvasText;
+  border: 1px solid rgb(127 127 127 / 0.4);
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+  overflow-wrap: anywhere;
+}
+
+.plot-side {
+  grid-area: side;
+  font-size: 0.85rem;
+  min-width: 0;
+}
+
+.plot-side p {
+  margin: 0 0 0.5rem;
+}
+
+.legend ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: min(60vh, 560px);
+  overflow-y: auto;
+}
+
+.legend button {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  padding: 0.1rem 0.25rem;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.legend button:hover,
+.legend button[aria-pressed='true'] {
+  background: rgb(127 127 127 / 0.15);
+}
+
+.legend button.dim {
+  opacity: 0.5;
+}
+
+.swatch {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.colorbar .bar {
+  height: 12px;
+  border-radius: 3px;
+}
+
+.colorbar .ends {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 0.4rem;
+}
+
+.gene-status progress {
+  width: 100%;
+}
