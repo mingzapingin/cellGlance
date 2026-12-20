@@ -1,0 +1,27 @@
+name: Bug
+description: Something in the app does not work as it should.
+labels: ['bug']
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: input
+    id: version
+    attributes:
+      label: Version and browser
+      description: The footer shows the version (e.g. v0.1.0 (abc1234)); name your browser and OS.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics (optional)
+      description: If a file is involved, click **Copy diagnostics** and paste here. Structure only, no data. Please do not attach unpublished files.
+      render: text

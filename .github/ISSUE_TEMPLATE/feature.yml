@@ -1,0 +1,15 @@
+name: Feature request
+description: Suggest something cellGlance should do.
+labels: ['enhancement']
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: 'The task, not only the feature: it helps us find the simplest way to support it.'
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could cellGlance help?

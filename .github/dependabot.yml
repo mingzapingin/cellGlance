@@ -1,0 +1,16 @@
+# Weekly update PRs. Nothing merges on its own: each PR runs CI and is reviewed by hand.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # one PR for the dev toolchain, so lint/test/build tools move together
+      dev-tools:
+        dependency-type: development
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
