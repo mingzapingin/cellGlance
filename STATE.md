@@ -1,8 +1,10 @@
 # State
 
 ## Current step
-M0 in progress. **Stopped at the M0 checkpoint (2026-12-20): everything local is done; publishing needs the
-researcher** (GitHub repo, licence, push = first deploy). See "Checkpoint questions" below.
+**M0 done 2026-12-20** pending the `v0.0.1` tag push by the researcher. Site live at
+https://mingzapingin.github.io/cellGlance/ (first push 2026-12-20 by the researcher; CI run 50655211219 on dd3bdd9:
+check, e2e and deploy all green; page, CSS and worker served, HTTP 200). Next: M1 (read the file), after the
+researcher confirms scope.
 
 Done locally (commit a2feaff and after):
 - Node toolchain: Node 26.15.1 LTS in `.conda/` (D1 option 1). `env/make_node_env.sh` recreates it; `.nvmrc` pins
@@ -42,7 +44,8 @@ first load feels slow (lazy-load the worker on first drop).
    Remote `origin` = git@github.com:mingzapingin/cellGlance.git (added 2026-12-20; SSH from SCC authenticates as
    mingzapingin). Still needed: Settings → Pages → Source: GitHub Actions (not enabled at 2026-12-20 check).
    **The researcher pushes** (decision 2026-12-20): the agent stages and commits only, never pushes.
-4. CI green → site live → move CHANGELOG Unreleased to 0.0.1 → tag `v0.0.1` → push tag.
+4. (done) CI green, site live, CHANGELOG 0.0.1, tag `v0.0.1` created locally. Researcher pushes:
+   `git push origin main` and `git push origin v0.0.1`.
 
 ## Decisions
 - 2026-12-20: Build the general drag-and-drop h5ad viewer first; the 3D serial-section viewer becomes a later mode
