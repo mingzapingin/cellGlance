@@ -1,0 +1,53 @@
+#!/bin/bash
+# Build one Python env per anndata version (env/venv-anndata-<v>/, git-ignored) from env/fixtures/anndata-<v>.txt,
+# freeze it to env/fixtures/anndata-<v>.lock, and write synthetic fixtures + manifests into fixtures/synthetic/.
+# Rules: SCC-C1..C5 in /projectnb/siggers/kimhun/shared/scc-controls/RULES.md
+#
+# Sizing basis (SCC-C3): no measured run yet. Estimate per env: conda create (python + pip only) ~1 min, pip
+#   install from wheels ~1 min, fixtures ~10 s; 5 envs ~10 min. My estimates run ~3x low, x1.5 -> h_rt 45 min.
+#   Memory: conda solve ~1-2 GB peak -> 2 slots x 3G. Later runs reuse the envs and take ~1 min.
+# Paths (SCC-C1): everything below is under /projectnb; nothing in /scratch, /tmp or the session scratchpad.
+# Before first use (SCC-C2): qsub -w v <this file>  -> must say "found suitable queue(s)".
+# Optional: VERSIONS="0.8.0 0.10.9" qsub -v VERSIONS jobs/make_fixtures.qsub   (default: every pin file)
+#$ -P siggers
+#$ -N viewer-fixtures
+#$ -pe omp 2
+#$ -l h_rt=00:45:00
+#$ -l mem_per_core=3G
+#$ -j y
+#$ -o /projectnb/siggers/kimhun/viewer/logs/$JOB_NAME.o$JOB_ID
+#$ -wd /projectnb/siggers/kimhun/viewer
+set -euo pipefail
+
+export OMP_NUM_THREADS=${NSLOTS:-1}
+source env/activate.sh   # caches (pip, conda pkgs) inside the repo's .cache/
+export CONDARC=/dev/null PIP_DISABLE_PIP_VERSION_CHECK=1 PYTHONNOUSERSITE=1
+CONDA=/share/pkg.8/miniconda/25.3.1/install/bin/conda
+
+echo "start $(date '+%F %T') host=$(hostname -s) job=$JOB_ID slots=${NSLOTS:-1} cwd=$PWD git=$(git rev-parse --short HEAD 2>/dev/null || echo none)"
+
+if [ -z "${VERSIONS:-}" ]; then
+  VERSIONS=$(ls env/fixtures/anndata-*.txt | sed -E 's#.*/anndata-(.*)\.txt#\1#')
+fi
+status=0
+for v in $VERSIONS; do
+  pins="env/fixtures/anndata-$v.txt"
+  py=$(sed -n 's/^# python=//p' "$pins")
+  envdir="env/venv-anndata-$v"
+  echo "=== anndata $v (python $py) $(date +%T)"
+  if [ ! -x "$envdir/bin/python" ]; then
+    /usr/bin/time -f "conda create: %e s wall, %M KB peak" \
+      "$CONDA" create -y -q -p "$envdir" --override-channels -c conda-forge "python=$py" pip
+  fi
+  if ! /usr/bin/time -f "pip install: %e s wall" "$envdir/bin/python" -m pip install -q --no-input -r "$pins"; then
+    echo "FAILED pip install for $v"; status=1; continue
+  fi
+  "$envdir/bin/python" -m pip freeze --all > "env/fixtures/anndata-$v.lock"
+  if ! "$envdir/bin/python" -I fixtures/make_fixtures.py --out fixtures/synthetic; then
+    echo "FAILED fixtures for $v"; status=1
+  fi
+done
+
+echo "fixtures: $(ls fixtures/synthetic/*.h5ad 2>/dev/null | wc -l) files, $(du -sh fixtures/synthetic | cut -f1)"
+echo "done $(date '+%F %T') status=$status"
+exit $status
