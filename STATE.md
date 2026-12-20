@@ -7,7 +7,9 @@ worker served, HTTP 200). Pushes by the researcher. CI runs, all green:
 - 50655562596 (push `main`, bd7a7b1 "Release 0.0.1"): success (redeploy).
 - 50655754167 (push tag `v0.0.1`, bd7a7b1): check, e2e success; deploy skipped (tags do not deploy, by design).
 
-**M1 (read the file) in progress**, scope A1 B1 C1 D1 (Decisions, 2026-12-20). Ends as release `v0.0.2`.
+**M1 (read the file) done 2026-12-20: `v0.0.2` tagged locally**, waiting for the researcher to push `main` and the
+tag. Scope A1 B1 C1 D1 (Decisions, 2026-12-20). Next: M2 (first useful view), after the researcher confirms scope;
+it starts from the CSR finding below.
 
 M1 progress (2026-12-20):
 - Done: reader `src/anndata/read.ts` (layouts < 0.7, 0.7, >= 0.8); 28 synthetic fixtures from anndata 0.6.22.post1,
@@ -27,7 +29,10 @@ M1 progress (2026-12-20):
   CSC copy would need 1.37 GB. Conclusion for M2: per-gene scans are too slow to feel interactive at this size, so
   M2 must choose between a one-time CSC build (memory), a background pass that caches gene columns, or both; and any
   int64 reads must use the int32 view, never per-element BigInt conversion.
-- Pending: researcher's laptop check of the 1 GB file, then release v0.0.2.
+- Researcher's laptop check (2026-12-20, Mac, local preview over SSH tunnel): the 1 GB file opened and the summary
+  showed 115,548 cells x 32,383 genes; in the researcher's words it "runs like instantly". Exit criterion met.
+- Small UI note for later: file sizes use 1024-based units labelled "MB" (the 1,000,994,896-byte file shows as
+  954.6 MB); consider MiB labels or 1000-based units.
 
 M0 contents (commit a2feaff and after):
 - Node toolchain: Node 26.15.1 LTS in `.conda/` (D1 option 1). `env/make_node_env.sh` recreates it; `.nvmrc` pins

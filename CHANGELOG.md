@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.0.2] - 2026-12-20
+
+M1, "read the file". Tested on files written by anndata 0.6 to 0.14 and on a 1 GB, 115,548-cell file.
+
 ### Added
 
 - Summary panel: cells × genes, which anndata version wrote the file, X / raw / layers (encoding, dtype, sparsity,
@@ -38,5 +42,6 @@ First deployed version (M0 skeleton): https://mingzapingin.github.io/cellGlance/
 - Clear error message for files that are not HDF5.
 - CI: lint, unit tests and build on every push and pull request; deploy to GitHub Pages from `main`.
 
-[Unreleased]: https://github.com/mingzapingin/cellGlance/compare/v0.0.1...HEAD
+[Unreleased]: https://github.com/mingzapingin/cellGlance/compare/v0.0.2...HEAD
+[0.0.2]: https://github.com/mingzapingin/cellGlance/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/mingzapingin/cellGlance/releases/tag/v0.0.1
