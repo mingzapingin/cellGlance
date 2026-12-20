@@ -24,12 +24,20 @@ Playwright on SCC: works through `qsub` (jobs 9339421, 9339429). Playwright warn
 uses its Ubuntu 24.04 builds; Chromium runs as is, Firefox needs the conda env's newer libstdc++ (the job sets it).
 Browsers live in `.cache/ms-playwright` (~600 MB, git-ignored).
 
+Real public files (git-ignored, recorded in `fixtures/real.csv`; walker run on both in Node, 2026-12-20):
+- `pbmc3k` (24.7 MB): **legacy pre-0.7 layout** (obs/var/obsm as compound datasets, `raw.X`, no `encoding-type`).
+  Not in PLAN.md risk 3's list: add it there and support it in M1. Licence of the underlying 10x data not yet
+  confirmed (not_reviewed): local manual testing only, never a committed fixture or the hosted demo.
+- `cxg_ad_sfg_microglia` (9.2 MB, CC BY 4.0): modern layout; tree lists fine (114 objects).
+- Bug for M1: boolean columns (HDF5 enum, e.g. `obs/is_primary_data`) show dtype "unknown" in the tree;
+  `formatDtype` should read the enum metadata.
+
 Build size: main JS 221 kB (69 kB gzip); worker 4.8 MB (h5wasm embeds its wasm as one JS file). Revisit at M1 if
 first load feels slow (lazy-load the worker on first drop).
 
 ## Next (M0 remaining)
 1. Researcher tries the local build (preview server on scc1, reached by SSH tunnel; see session notes).
-2. D3 hosting choice (GitHub Pages recommended; workflow written for it).
+2. (done) D3: GitHub Pages.
 3. Researcher creates an empty public GitHub repo `h5ad-viewer` (no README/licence/gitignore) and sets
    Settings → Pages → Source: GitHub Actions; agent adds the remote and pushes `main` on the go-ahead.
 4. CI green → site live → move CHANGELOG Unreleased to 0.0.1 → tag `v0.0.1` → push tag.
@@ -51,6 +59,8 @@ first load feels slow (lazy-load the worker on first drop).
   Final name still open before `v0.1.0`; a rename after Pages is live changes the public URL once.
 - 2026-12-20 (researcher): run the app locally first; then the researcher creates the GitHub repo and the agent adds
   the remote and pushes (push = first deploy, only on the researcher's go-ahead).
+- 2026-12-20 (D3, researcher): hosting on GitHub Pages via GitHub Actions. Move to Cloudflare Pages only if
+  threaded WASM (COOP/COEP headers) or PR preview URLs become necessary.
 - 2026-12-20: Vite `base: './'` (relative asset paths) so the build works under any Pages sub-path, whatever the
   repo is called.
 
@@ -59,9 +69,6 @@ first load feels slow (lazy-load the worker on first drop).
   1. Laptop clone for interactive work, SCC for agent sessions; GitHub as the sync point (recommended: a web app
      wants a local browser)
   2. SCC dev server viewed through an OnDemand desktop session
-- **D3. Hosting.**
-  1. GitHub Pages + GitHub Actions (recommended: one account, simplest) — the workflow is written for this.
-  2. Cloudflare Pages (PR preview URLs and custom headers; more setup)
 - **D6. MCP row (SCC-A3).** This repo needs a row in `scc-controls/mcp/repos.yaml`, written by the scc-controls
   owner. Recommended: `paperclip: "no", literature: allowed` (a software project; web docs are enough).
 
