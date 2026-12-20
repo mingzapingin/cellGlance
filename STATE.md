@@ -10,6 +10,24 @@ worker served, HTTP 200). Pushes by the researcher. CI runs, all green:
 **M1 (read the file) done 2026-12-20: `v0.0.2` released** (researcher pushed `main` and tag 6c17766; CI runs
 50659768694 (main, deploy) and 50659770998 (tag) green; live site serves version 0.0.2 and the LZF plugin). Scope A1 B1 C1 D1 (Decisions, 2026-12-20). **M2 (first useful view) in progress** from 2026-12-20, scope A1 B1 C1 D1 E1 (Decisions). Ends as `v0.1.0`.
 
+M2 progress (2026-12-20):
+- Done: worker reads embeddings and single genes (dense column, CSC slice, CSR scan through the int32 view), LRU of
+  32 genes, background gene-by-gene copy of CSR matrices within a memory budget (15% of `navigator.deviceMemory`,
+  else 1 GiB; int32 rows + float32 values) with progress. Embedding tab (deck.gl, lazy chunk 213 kB gzip; first
+  page 87 kB gzip) opens by default when obsm has a 2-D array: colour by obs column (legend, file colours from
+  `uns/<col>_colors`, click to highlight) or gene (search over var index + symbol columns; colour bar; zeros grey;
+  high values on top); values from X / raw / layers; hover tooltip; `spatial` drawn with y flipped.
+- Done (D1, M3 essentials): Copy diagnostics (structure only; unit test checks no cell/gene/category names or file
+  name leak), commit hash in footer, issue templates, Dependabot (weekly, npm + actions). Byte sizes now SI units;
+  the 1 GB warning threshold stays at 1024^3 bytes so the tested 1.0 GB file sits below it.
+- Palette: dataviz reference palette. Validator (2026-12-20) on this app's surfaces: light and dark pass every
+  check on adjacent pairs; with all pairs (scatter), only 3 slots pass, as the reference documents. We use 8 slots
+  plus grey "Other" anyway because cell-type columns routinely exceed 3; mitigations: file colours win when
+  present, legend click highlights one category, hover names the category, the obs table is the table view.
+- Unit tests: 237 pass, 10 skipped (CSC copy on non-CSR files), ~1.2 s. Gene reads checked against manifest column
+  sums for all 28 fixtures; copy equals direct reads; X_umap coordinates checked (manifests regenerated, job 9340182).
+- Next: e2e for the plot tab (job 9340203), large-file gene timings, CHANGELOG, v0.1.0 checkpoint.
+
 M1 progress (2026-12-20):
 - Done: reader `src/anndata/read.ts` (layouts < 0.7, 0.7, >= 0.8); 28 synthetic fixtures from anndata 0.6.22.post1,
   0.7.8, 0.8.0, 0.10.9, 0.14.0 with read-back manifests (`fixtures/make_fixtures.py`); 126 unit tests pass
@@ -31,7 +49,7 @@ M1 progress (2026-12-20):
 - Researcher's laptop check (2026-12-20, Mac, local preview over SSH tunnel): the 1 GB file opened and the summary
   showed 115,548 cells x 32,383 genes; in the researcher's words it "runs like instantly". Exit criterion met.
 - Small UI note for later: file sizes use 1024-based units labelled "MB" (the 1,000,994,896-byte file shows as
-  954.6 MB); consider MiB labels or 1000-based units.
+  954.6 MB); consider MiB labels or 1000-based units. (Fixed in M2: SI units.)
 
 M0 contents (commit a2feaff and after):
 - Node toolchain: Node 26.15.1 LTS in `.conda/` (D1 option 1). `env/make_node_env.sh` recreates it; `.nvmrc` pins
@@ -128,6 +146,9 @@ first load feels slow (lazy-load the worker on first drop).
   owner. Recommended: `paperclip: "no", literature: allowed` (a software project; web docs are enough).
 
 ## Jobs
+- 9340182 (2026-12-20 13:05, `jobs/make_fixtures.qsub`): regenerate manifests with X_umap coordinates; 81 s wall,
+  exit 0.
+- 9340203 (13:13, `jobs/playwright.qsub`): smoke tests + new plot tab tests; running at 13:14 on scc-pi3.
 - 9340060 (2026-12-20 12:26, `jobs/make_fixtures.qsub`): built 5 envs and fixtures, scc-pi1, ~5 min, exit 0.
   conda create 24-59 s and pip 22-37 s per env.
 - 9340087 (12:34, same, after the layers[None] manifest fix): envs reused, ~1.5 min, exit 0. 28 fixtures, 1.8 MB.

@@ -30,6 +30,7 @@ test('opens an h5ad file: summary, obs table and HDF5 structure', async ({ page 
   await page.locator('input[type=file]').setInputFiles(file)
 
   await expect(page.getByRole('heading', { level: 2 })).toContainText('tiny.h5ad')
+  await page.getByRole('tab', { name: 'summary' }).click()
   const summary = page.getByRole('region', { name: 'Summary' })
   await expect(summary).toContainText('3 cells × 2 genes')
   await expect(summary).toContainText('CSR')
@@ -51,6 +52,7 @@ test('reads an LZF-compressed file from the latest anndata (plugin loads in the 
   const requests = watchRequests(page)
   await page.goto('/')
   await page.locator('input[type=file]').setInputFiles(FIXTURES + 'ad0.14.0_lzf.h5ad')
+  await page.getByRole('tab', { name: 'summary' }).click()
   const summary = page.getByRole('region', { name: 'Summary' })
   await expect(summary).toContainText('40 cells × 12 genes')
   await expect(summary).toContainText('lzf')
@@ -66,6 +68,7 @@ test('reads an LZF-compressed file from the latest anndata (plugin loads in the 
 test('reads the legacy pre-0.7 layout and sorts a column', async ({ page }) => {
   await page.goto('/')
   await page.locator('input[type=file]').setInputFiles(FIXTURES + 'ad0.6.22.post1_csr.h5ad')
+  await page.getByRole('tab', { name: 'summary' }).click()
   await expect(page.getByRole('region', { name: 'Summary' })).toContainText('anndata < 0.7')
 
   await page.getByRole('tab', { name: 'obs' }).click()

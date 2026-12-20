@@ -1,19 +1,23 @@
 #!/bin/bash
-# M1 large-file checks on the ~1 GB public file (fixtures/real.csv: cxg_heart_endothelial):
-#   1. scripts/measure_csr.ts: time to read one gene from CSR X (input to M2's CSR/CSC decision)
-#   2. e2e/large.spec.ts: open the file in Chromium and Firefox, time summary and obs table
-# Writes results/m1/*.json (command, git commit, input sha256). One stage only: qsub -v STAGES=csr (or browser). Rules: SCC-C1..C5 in
+# Large-file checks on the ~1 GB public file (fixtures/real.csv: cxg_heart_endothelial):
+#   1. scripts/measure_csr.ts: time to read one gene from CSR X (M1; writes results/m1/csr_gene_scan.json)
+#   2. e2e/large.spec.ts: open the file in Chromium and Firefox; time plot, summary, obs table, gene colouring and
+#      the background gene copy (writes $RESULTS_DIR/large_{open,gene}.<browser>.json, default results/m2)
+# Results carry command, git commit, input sha256. One stage only: qsub -v STAGES=csr (or browser). Rules: SCC-C1..C5 in
 # /projectnb/siggers/kimhun/shared/scc-controls/RULES.md
 #
 # Sizing basis (SCC-C3): measured, job 9340099 (4 slots): csr stage 217 s wall for 6 BigInt scans (~35 s each),
 #   1.1 GB peak; browser stage 20 s wall. The csr stage now adds 6 fast scans (~5 s each expected) plus 2 slow ones
 #   (~70 s) -> ~2.5 min. Whole job ~4 min, x3 -> h_rt 15 min. Memory 1.1 GB peak measured (node); browsers ran
 #   inside 12 GB -> keep 4 slots x 3G.
+#   M2 (gene test): adds per browser one CSR scan (~6 s measured), a two-pass copy (estimate ~30 s) and a
+#   0.91 GB copy held in each browser. Browser stage estimate ~3 min, x3 -> h_rt 25 min. Memory: two browsers at
+#   ~2.5 GB each (copy + wasm heap + page), inside 4 x 3G = 12 GB.
 # Paths (SCC-C1): everything below is under /projectnb.
 #$ -P siggers
 #$ -N viewer-large
 #$ -pe omp 4
-#$ -l h_rt=00:15:00
+#$ -l h_rt=00:25:00
 #$ -l mem_per_core=3G
 #$ -j y
 #$ -o /projectnb/siggers/kimhun/viewer/logs/$JOB_NAME.o$JOB_ID
@@ -36,7 +40,7 @@ fi
 if [[ " $STAGES " == *" browser "* ]]; then
   echo "stage browser: open in chromium + firefox $(date +%T)"
   # Firefox needs the conda env's newer libstdc++ (see jobs/playwright.qsub)
-  LARGE_H5AD="$FILE" LARGE_RESULTS_DIR=results/m1 LD_LIBRARY_PATH="$PWD/.conda/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+  LARGE_H5AD="$FILE" LARGE_RESULTS_DIR=${RESULTS_DIR:-results/m2} LD_LIBRARY_PATH="$PWD/.conda/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
     /usr/bin/time -f "playwright: %e s wall, %M KB peak" npx playwright test e2e/large.spec.ts --reporter=list || status=1
 fi
 
