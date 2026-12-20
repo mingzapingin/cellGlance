@@ -45,6 +45,8 @@ Deferred until profiling shows a need: Rust/WASM, Zarr, a state library, a servi
 3. **Encoding zoo.** The anndata on-disk spec changed across versions. Handle and test:
    - `X` dense, CSR, CSC; `layers`; `raw/X`
    - `obs`/`var` dataframes: `_index` attribute, column order attribute
+   - pre-0.7 layout (anndata <= 0.6): `obs`/`var`/`obsm`/`varm` as compound datasets, `raw.X`/`raw.var`, no
+     `encoding-type` attributes (found in the widely used pbmc3k example, 2026-12-20)
    - categoricals: `encoding-type: categorical` (codes + categories) and the pre-0.8 `__categories` form
    - nullable integer / boolean, string arrays (fixed and variable length)
    - `obsm` arrays (`X_umap`, `X_tsne`, `X_pca`, `spatial`) and dataframes

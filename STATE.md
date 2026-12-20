@@ -7,7 +7,7 @@ worker served, HTTP 200). Pushes by the researcher. CI runs, all green:
 - 50655562596 (push `main`, bd7a7b1 "Release 0.0.1"): success (redeploy).
 - 50655754167 (push tag `v0.0.1`, bd7a7b1): check, e2e success; deploy skipped (tags do not deploy, by design).
 
-**Next: M1 (read the file).** Scope options put to the researcher 2026-12-20; awaiting choice.
+**M1 (read the file) in progress**, scope A1 B1 C1 D1 (Decisions, 2026-12-20). Ends as release `v0.0.2`.
 
 M0 contents (commit a2feaff and after):
 - Node toolchain: Node 26.15.1 LTS in `.conda/` (D1 option 1). `env/make_node_env.sh` recreates it; `.nvmrc` pins
@@ -72,6 +72,14 @@ first load feels slow (lazy-load the worker on first drop).
   (`81660117+mingzapingin@users.noreply.github.com`) instead of the personal email; contents unchanged (same tree).
   Repo-local `git config user.email` is set to the noreply address for future commits. Commit ids changed (M0
   skeleton is now a2feaff; job logs 9339421/9339429 show the old id 20d8961).
+- 2026-12-20 (researcher: "go with your recommendations"), M1 scope:
+  - A1: full M1 as planned (reader, fixtures, summary panel, sortable virtualised `obs` table, 1 GB check), plus
+    the pre-0.7 layout, the boolean-dtype fix and a first CSR single-gene read measurement (input to M2 risk 2).
+  - B1: fixtures from anndata 0.6.22.post1 (pre-0.7 layout), 0.7.8, 0.8.0, 0.10.9 and 0.14.0 (latest on PyPI
+    2026-12-20), one env each under `env/`.
+  - C1: `obs` table virtualised with @tanstack/react-virtual.
+  - D1: ~1 GB CELLxGENE Discover file (CC BY 4.0), recorded in `fixtures/real.csv`; Playwright job on SCC plus one
+    manual check by the researcher on a laptop browser.
 - 2026-12-20: Vite `base: './'` (relative asset paths) so the build works under any Pages sub-path, whatever the
   repo is called.
 
