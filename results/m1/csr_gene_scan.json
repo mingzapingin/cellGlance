@@ -1,0 +1,80 @@
+{
+ "command": "node scripts/measure_csr.ts /projectnb/siggers/kimhun/viewer/fixtures/real/cxg_heart_endothelial.h5ad results/m1/csr_gene_scan.json 8000000",
+ "git_commit": "f7f641ad877a7a854ab6438773ac36ce0a004f92",
+ "input": {
+  "file": "/projectnb/siggers/kimhun/viewer/fixtures/real/cxg_heart_endothelial.h5ad",
+  "bytes": 1000994896,
+  "sha256": "e68c7982da432510aae3cb20837e06392e1deba53c686d4cd122b53dad0acacc"
+ },
+ "node": "v26.15.1",
+ "h5wasm": "0.11.1",
+ "host": "scc-pi2",
+ "shape": [
+  115548,
+  32383
+ ],
+ "nnz": 113949222,
+ "index_dtype_bytes": 8,
+ "data_dtype_bytes": 4,
+ "compression": [
+  "deflate"
+ ],
+ "chunk_entries": 8000000,
+ "indptr_read_ms": 584,
+ "scans": [
+  {
+   "mode": "int32-view",
+   "gene": 16191,
+   "ms": 7597,
+   "nonzero": 6633
+  },
+  {
+   "mode": "int32-view",
+   "gene": 10794,
+   "ms": 6416,
+   "nonzero": 63
+  },
+  {
+   "mode": "int32-view",
+   "gene": 16191,
+   "ms": 6321,
+   "nonzero": 6633
+  },
+  {
+   "mode": "int32-view",
+   "gene": 10794,
+   "ms": 6141,
+   "nonzero": 63
+  },
+  {
+   "mode": "int32-view",
+   "gene": 16191,
+   "ms": 6294,
+   "nonzero": 6633
+  },
+  {
+   "mode": "int32-view",
+   "gene": 10794,
+   "ms": 6162,
+   "nonzero": 63
+  },
+  {
+   "mode": "bigint-to-number",
+   "gene": 16191,
+   "ms": 41378,
+   "nonzero": 6633
+  },
+  {
+   "mode": "bigint-to-number",
+   "gene": 10794,
+   "ms": 41102,
+   "nonzero": 63
+  }
+ ],
+ "median_scan_ms": {
+  "int32-view": 6321,
+  "bigint-to-number": 41378
+ },
+ "csc_copy_bytes": 1367649736,
+ "note": "Node + h5wasm NODERAWFS; a browser (WORKERFS) will differ. Full scan reads every index once per gene."
+}

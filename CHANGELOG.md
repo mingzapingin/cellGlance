@@ -6,6 +6,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Summary panel: cells × genes, which anndata version wrote the file, X / raw / layers (encoding, dtype, sparsity,
+  compression), obsm / varm embeddings, obs and var columns with their types, obsp / varp and uns keys.
+- `obs` and `var` tables: virtualised (only visible rows are drawn), sortable by any column, missing values shown
+  as "—".
+- Reads files written by anndata 0.6 (legacy layout) through 0.14: categoricals in all three on-disk forms,
+  nullable integers / booleans / strings, string arrays, dense / CSR / CSC matrices.
+- LZF-compressed files (via h5wasm-plugins, served from this site).
+- A warning for files above 1 GB, the size this version is tested with.
+
+### Fixed
+
+- Boolean columns were shown with dtype "unknown" in the HDF5 structure view.
+- A file using compression the app cannot decode now gives a clear message instead of crashing the reader.
+
+### Changed
+
+- The HDF5 tree moved to its own "HDF5 structure" tab.
+
 ## [0.0.1] - 2026-12-20
 
 First deployed version (M0 skeleton): https://mingzapingin.github.io/cellGlance/

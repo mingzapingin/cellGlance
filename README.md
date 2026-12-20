@@ -5,8 +5,8 @@ the file never leaves your computer.
 
 Site: https://mingzapingin.github.io/cellGlance/ (from v0.0.1). Code: https://github.com/mingzapingin/cellGlance
 
-Status: M0 (skeleton). Today it opens a file and prints its HDF5 group tree (groups, datasets, shapes, dtypes and
-anndata encodings). See `PLAN.md` for the roadmap, `STATE.md` for progress and `CHANGELOG.md` for releases.
+Status: M1. It opens a file and shows a summary (shape, matrices, embeddings, columns), sortable `obs` and `var`
+tables, and the raw HDF5 structure. Files written by anndata 0.6 to 0.14 are supported, up to about 1 GB. See `PLAN.md` for the roadmap, `STATE.md` for progress and `CHANGELOG.md` for releases.
 
 ## Privacy
 
@@ -28,6 +28,13 @@ npm run e2e      # browser smoke tests (Playwright; run `npx playwright install`
 
 On the BU SCC: `source env/activate.sh` first (Node from the project's `.conda/` env, caches inside the repo), and
 run `npm run e2e` through `jobs/playwright.qsub`, not on a login node.
+
+## Test files
+
+`fixtures/synthetic/` holds tiny synthetic files written by five anndata versions (0.6.22.post1 to 0.14.0), each
+with a JSON manifest of what that anndata version reads back. Regenerate them on SCC with
+`qsub jobs/make_fixtures.qsub` (one Python env per version, pinned in `env/fixtures/`). Real public files used for
+manual and size testing are listed with checksums and licences in `fixtures/real.csv` and are not committed.
 
 ## Acknowledgements
 

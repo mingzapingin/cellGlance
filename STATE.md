@@ -9,6 +9,26 @@ worker served, HTTP 200). Pushes by the researcher. CI runs, all green:
 
 **M1 (read the file) in progress**, scope A1 B1 C1 D1 (Decisions, 2026-12-20). Ends as release `v0.0.2`.
 
+M1 progress (2026-12-20):
+- Done: reader `src/anndata/read.ts` (layouts < 0.7, 0.7, >= 0.8); 28 synthetic fixtures from anndata 0.6.22.post1,
+  0.7.8, 0.8.0, 0.10.9, 0.14.0 with read-back manifests (`fixtures/make_fixtures.py`); 126 unit tests pass
+  (fixtures + real files + table helpers); summary panel, sortable virtualised obs/var tables; LZF via
+  h5wasm-plugins; clean error for unsupported filters; boolean dtype fix. Browser tests 8/8 on SCC (job 9340094).
+- Fixture variants not writable by old versions (recorded as skipped in `fixtures/synthetic/index-*.json`):
+  0.6 and 0.7 cannot write the nullable variant.
+- Generator note: anndata 0.14 lists X as `layers[None]`; manifests skip it.
+- 1 GB check (decision D1), file cxg_heart_endothelial (1.0 GB, 115,548 cells x 32,383 genes, CSR, int64
+  indices, gzip in 4,598-value chunks): opens in Chromium and Firefox on SCC (job 9340099,
+  `results/m1/large_open.*.json`): summary 0.9 / 1.0 s, obs table 1.4 / 1.7 s, index sort 0.1 / 0.2 s, no
+  unreadable columns, no page errors.
+- CSR single-gene read (input to M2 risk 2; job 9340122, `results/m1/csr_gene_scan.json`, Node + h5wasm, not a
+  browser): full scan of 113,949,222 non-zeros takes a median 6.3 s per gene when int64 indices are read through an
+  Int32Array view, 41.4 s when each BigInt is converted to a number (the slow path the first script used). A full
+  CSC copy would need 1.37 GB. Conclusion for M2: per-gene scans are too slow to feel interactive at this size, so
+  M2 must choose between a one-time CSC build (memory), a background pass that caches gene columns, or both; and any
+  int64 reads must use the int32 view, never per-element BigInt conversion.
+- Pending: researcher's laptop check of the 1 GB file, then release v0.0.2.
+
 M0 contents (commit a2feaff and after):
 - Node toolchain: Node 26.15.1 LTS in `.conda/` (D1 option 1). `env/make_node_env.sh` recreates it; `.nvmrc` pins
   the same version for CI. `source env/activate.sh` puts it on PATH.
@@ -92,6 +112,16 @@ first load feels slow (lazy-load the worker on first drop).
   owner. Recommended: `paperclip: "no", literature: allowed` (a software project; web docs are enough).
 
 ## Jobs
+- 9340060 (2026-12-20 12:26, `jobs/make_fixtures.qsub`): built 5 envs and fixtures, scc-pi1, ~5 min, exit 0.
+  conda create 24-59 s and pip 22-37 s per env.
+- 9340087 (12:34, same, after the layers[None] manifest fix): envs reused, ~1.5 min, exit 0. 28 fixtures, 1.8 MB.
+- 9340094 (12:37, `jobs/playwright.qsub`): new smoke tests, 8/8 passed (chromium + firefox), exit 0.
+- 9340096 (12:37, `jobs/fetch_real.qsub`): downloaded cxg_heart_endothelial (1,000,994,896 bytes) in ~26 s;
+  sha256 recorded in fixtures/real.csv. exit 0.
+- 9340099 (12:39, `jobs/large_file.qsub`, commit 708a3e7): scc-wg2. Browser stage passed (results above). CSR
+  stage ran 6 BigInt-conversion scans (~35 s each, 217 s, 1.1 GB peak) then crashed writing results (read dataset
+  filters after closing the file; fixed). exit 1.
+- 9340122 (12:45, same job with STAGES=csr, commit f7f641a): scc-pi2, 132 s wall, 1.06 GB peak, exit 0.
 - 9339421 (2026-12-20 10:08, `jobs/playwright.qsub`): install Playwright browsers into `.cache/` and run the smoke
   tests on a compute node. Ran 10:09:14 on scc-pi1, 44 s wall, exit 1. Chromium: 2/2 passed. Firefox: failed to
   launch, `/lib64/libstdc++.so.6: GLIBCXX_3.4.26 not found` (AlmaLinux 8 system lib stops at 3.4.25).
