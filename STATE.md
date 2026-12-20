@@ -8,8 +8,7 @@ worker served, HTTP 200). Pushes by the researcher. CI runs, all green:
 - 50655754167 (push tag `v0.0.1`, bd7a7b1): check, e2e success; deploy skipped (tags do not deploy, by design).
 
 **M1 (read the file) done 2026-12-20: `v0.0.2` released** (researcher pushed `main` and tag 6c17766; CI runs
-50659768694 (main, deploy) and 50659770998 (tag) green; live site serves version 0.0.2 and the LZF plugin). Scope A1 B1 C1 D1 (Decisions, 2026-12-20). Next: M2 (first useful view), after the researcher confirms scope;
-it starts from the CSR finding below.
+50659768694 (main, deploy) and 50659770998 (tag) green; live site serves version 0.0.2 and the LZF plugin). Scope A1 B1 C1 D1 (Decisions, 2026-12-20). **M2 (first useful view) in progress** from 2026-12-20, scope A1 B1 C1 D1 E1 (Decisions). Ends as `v0.1.0`.
 
 M1 progress (2026-12-20):
 - Done: reader `src/anndata/read.ts` (layouts < 0.7, 0.7, >= 0.8); 28 synthetic fixtures from anndata 0.6.22.post1,
@@ -105,6 +104,18 @@ first load feels slow (lazy-load the worker on first drop).
   - C1: `obs` table virtualised with @tanstack/react-virtual.
   - D1: ~1 GB CELLxGENE Discover file (CC BY 4.0), recorded in `fixtures/real.csv`; Playwright job on SCC plus one
     manual check by the researcher on a laptop browser.
+- 2026-12-20 (researcher: "go with your recommendations"), M2 scope:
+  - A1: gene colouring is hybrid: immediate per-gene read (int32 view for int64 indices) with an LRU cache, plus a
+    background pass that builds a gene-by-gene (CSC) copy when it fits a memory budget, with progress shown.
+  - B1: expression from X by default, with a menu for raw/X and layers.
+  - C1: deck.gl for plotting (also what M5 images and M6 3D need).
+  - D1: M3 essentials before announcing v0.1.0: Copy-diagnostics button (structure only), issue templates,
+    version + commit in footer, Dependabot (npm + Actions, weekly).
+  - E1: keep the name cellGlance (closes D5).
+  - Defaults taken without asking: palette from `uns['<col>_colors']` when present, else a standard categorical
+    palette; viridis for numbers; scrollable legend beyond ~30 categories; fix the "MB" unit label.
+- Open (researcher, at the v0.1.0 checkpoint): announce v0.1.0 to 3-5 people outside the lab (PLAN.md), post more
+  widely, or not yet. Not required for the release; it is how the "maintain a public tool" goal gets exercised.
 - 2026-12-20: Vite `base: './'` (relative asset paths) so the build works under any Pages sub-path, whatever the
   repo is called.
 
