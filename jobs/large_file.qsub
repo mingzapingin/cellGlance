@@ -1,0 +1,40 @@
+#!/bin/bash
+# M1 large-file checks on the ~1 GB public file (fixtures/real.csv: cxg_heart_endothelial):
+#   1. scripts/measure_csr.ts: time to read one gene from CSR X (input to M2's CSR/CSC decision)
+#   2. e2e/large.spec.ts: open the file in Chromium and Firefox, time summary and obs table
+# Writes results/m1/*.json (command, git commit, input sha256). Rules: SCC-C1..C5 in
+# /projectnb/siggers/kimhun/shared/scc-controls/RULES.md
+#
+# Sizing basis (SCC-C3): no measured run at this size. Estimate: ~170M non-zeros, ~0.7 GB of gzip'd int32
+#   indices per scan at ~150 MB/s -> ~10 s x 6 scans ~1-2 min; browser opens ~1 min each. ~5 min total, x3 for my
+#   low estimates, x2 headroom -> h_rt 30 min. Memory: browsers hold obs (115k rows) plus WebAssembly heap,
+#   ~2-3 GB each; node scan ~1 GB -> 4 slots x 3G = 12 GB.
+# Paths (SCC-C1): everything below is under /projectnb.
+#$ -P siggers
+#$ -N viewer-large
+#$ -pe omp 4
+#$ -l h_rt=00:30:00
+#$ -l mem_per_core=3G
+#$ -j y
+#$ -o /projectnb/siggers/kimhun/viewer/logs/$JOB_NAME.o$JOB_ID
+#$ -wd /projectnb/siggers/kimhun/viewer
+set -euo pipefail
+source env/activate.sh
+NAME=cxg_heart_endothelial
+FILE="$PWD/fixtures/real/$NAME.h5ad"
+export GIT_COMMIT=$(git rev-parse HEAD)
+export LARGE_SHA256=$(awk -F, -v n="$NAME" '$1==n {print $5}' fixtures/real.csv)
+echo "start $(date '+%F %T') host=$(hostname -s) job=$JOB_ID slots=${NSLOTS:-1} git=$GIT_COMMIT sha256=$LARGE_SHA256"
+[ -f "$FILE" ] || { echo "missing $FILE (run jobs/fetch_real.qsub)"; exit 1; }
+
+status=0
+echo "stage 1 CSR single-gene scan $(date +%T)"
+/usr/bin/time -f "measure_csr: %e s wall, %M KB peak" node scripts/measure_csr.ts "$FILE" results/m1/csr_gene_scan.json || status=1
+
+echo "stage 2 browser open $(date +%T)"
+# Firefox needs the conda env's newer libstdc++ (see jobs/playwright.qsub)
+LARGE_H5AD="$FILE" LARGE_RESULTS_DIR=results/m1 LD_LIBRARY_PATH="$PWD/.conda/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+  /usr/bin/time -f "playwright: %e s wall, %M KB peak" npx playwright test e2e/large.spec.ts --reporter=list || status=1
+
+echo "done $(date '+%F %T') status=$status"
+exit $status
