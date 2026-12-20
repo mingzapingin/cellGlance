@@ -5,8 +5,9 @@ the file never leaves your computer.
 
 Site: https://mingzapingin.github.io/cellGlance/ (from v0.0.1). Code: https://github.com/mingzapingin/cellGlance
 
-Status: M1. It opens a file and shows a summary (shape, matrices, embeddings, columns), sortable `obs` and `var`
-tables, and the raw HDF5 structure. Files written by anndata 0.6 to 0.14 are supported, up to about 1 GB. See `PLAN.md` for the roadmap, `STATE.md` for progress and `CHANGELOG.md` for releases.
+Status: M2. It opens a file and plots its embedding (UMAP, t-SNE, spatial…) coloured by any `obs` column or by a
+gene from X, raw or a layer. It also shows a summary (shape, matrices, embeddings, columns), sortable `obs` and
+`var` tables, and the raw HDF5 structure. The plot needs WebGL 2. Files written by anndata 0.6 to 0.14 are supported, up to about 1 GB. See `PLAN.md` for the roadmap, `STATE.md` for progress and `CHANGELOG.md` for releases.
 
 ## Privacy
 

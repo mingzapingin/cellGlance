@@ -6,6 +6,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+M2, "first useful view".
+
+### Added
+
+- Embedding tab, shown first when the file has a 2-D embedding in obsm (UMAP, t-SNE, spatial, PCA…): a WebGL
+  scatter plot (deck.gl) that pans, zooms and names the cell under the pointer.
+- Colour by any obs column: categories get the colours stored in the file (`uns/<column>_colors`) when present,
+  otherwise a colour-blind-checked palette; beyond 8 categories the smaller ones are grey. Click a legend entry to
+  highlight that category. Numeric columns get a colour bar.
+- Colour by a gene: search by var name or gene symbol (e.g. `feature_name`), values from X, raw or any layer.
+  Zero values are grey and high values are drawn on top.
+- Fast gene switching on large files stored cell by cell (CSR): after the first gene, the app builds a
+  gene-by-gene copy in the background when it fits in memory, with progress shown.
+- "Copy diagnostics" button: puts the file's structure (keys, dtypes, shapes; no values, names or file name) on the
+  clipboard for bug reports.
+- Issue templates on GitHub, and the build's commit in the footer.
+
+### Changed
+
+- File sizes use decimal units (MB = 1,000,000 bytes); the old labels said MB for 1,048,576 bytes.
+
 ## [0.0.2] - 2026-12-20
 
 M1, "read the file". Tested on files written by anndata 0.6 to 0.14 and on a 1 GB, 115,548-cell file.
