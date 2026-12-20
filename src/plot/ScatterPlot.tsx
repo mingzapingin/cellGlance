@@ -2,7 +2,7 @@
 // points never become a million JS objects. `order` (optional) is the draw order: later points are drawn on top.
 import { Deck, OrthographicView, type OrthographicViewState } from '@deck.gl/core'
 import { ScatterplotLayer } from '@deck.gl/layers'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 export interface ScatterProps {
   coords: Float32Array // x0, y0, x1, y1, ...
@@ -12,6 +12,15 @@ export interface ScatterProps {
   flipY: boolean
   onHover: (index: number | null, x: number, y: number) => void
   label: string
+}
+
+/** WebGL2 is what deck.gl 9 needs; some browsers turn it off (no GPU, blocklisted driver, privacy settings). */
+function hasWebGL2(): boolean {
+  try {
+    return !!document.createElement('canvas').getContext('webgl2')
+  } catch {
+    return false
+  }
 }
 
 function pointRadius(n: number): number {
@@ -43,6 +52,9 @@ export default function ScatterPlot({ coords, colors, order, flipY, onHover, lab
   const deckRef = useRef<Deck<OrthographicView> | null>(null)
   const hoverRef = useRef(onHover)
   const orderRef = useRef(order)
+  const [glError, setGlError] = useState<string | null>(() =>
+    hasWebGL2() ? null : 'This browser has WebGL 2 turned off or unavailable, which the plot needs.',
+  )
 
   useEffect(() => {
     hoverRef.current = onHover
@@ -66,7 +78,8 @@ export default function ScatterPlot({ coords, colors, order, flipY, onHover, lab
 
   // create the deck once per embedding / orientation; fit the view to the points
   useEffect(() => {
-    const el = containerRef.current!
+    const el = containerRef.current
+    if (!el || glError) return
     const deck = new Deck<OrthographicView>({
       parent: el,
       width: '100%',
@@ -81,13 +94,14 @@ export default function ScatterPlot({ coords, colors, order, flipY, onHover, lab
         const i = k >= 0 ? (orderRef.current ? orderRef.current[k] : k) : null
         hoverRef.current(i, info.x, info.y)
       },
+      onError: (error) => setGlError(`The plot could not be drawn: ${error.message}`),
     })
     deckRef.current = deck
     return () => {
       deck.finalize()
       deckRef.current = null
     }
-  }, [coords, flipY])
+  }, [coords, flipY, glError])
 
   useEffect(() => {
     const n = positions.length / 2
@@ -114,5 +128,12 @@ export default function ScatterPlot({ coords, colors, order, flipY, onHover, lab
     })
   }, [positions, fills])
 
+  if (glError) {
+    return (
+      <p className="error" role="alert">
+        {glError} Try another browser, or turn on hardware acceleration. The other tabs work without it.
+      </p>
+    )
+  }
   return <div className="scatter" ref={containerRef} role="img" aria-label={label} />
 }

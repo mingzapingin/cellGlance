@@ -13,7 +13,14 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    {
+      name: 'firefox',
+      use: {
+        ...devices['Desktop Firefox'],
+        // headless Firefox without a GPU blocks WebGL; allow its software renderer so the plot is drawn in tests
+        launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true } },
+      },
+    },
   ],
   webServer: {
     // Serves the production build, the same files GitHub Pages serves.
