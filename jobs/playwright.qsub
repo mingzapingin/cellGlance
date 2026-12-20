@@ -1,0 +1,48 @@
+#!/bin/bash
+# Install Playwright browsers (into .cache/) and run the browser smoke tests on a compute node, to check whether
+# Playwright works on SCC at all (PLAN.md M0). Rules: SCC-C1..C5 in /projectnb/siggers/kimhun/shared/scc-controls/RULES.md
+#
+# Sizing basis (SCC-C3): no measured run yet. Estimate: browser download ~2-3 min (~600 MB), build ~2 s,
+#   4 browser tests ~1 min, so ~5 min; my estimates run ~3x low and x2 headroom -> h_rt 30 min.
+#   Memory: two headless browsers + vite preview, ~2-3 GB peak -> 2 slots x 3G = 6 GB.
+# Paths (SCC-C1): everything below is under /projectnb; nothing in /scratch, /tmp or the session scratchpad,
+#   and nothing here is moved while the job is queued.
+# Before first use (SCC-C2): qsub -w v <this file>  -> must say "found suitable queue(s)".
+# After qsub (SCC-D1): check 5-20 min later; wait with .../scc-controls/bin/qwait.sh <id> in the background.
+#$ -P siggers
+#$ -N viewer-e2e
+#$ -pe omp 2
+#$ -l h_rt=00:30:00
+#$ -l mem_per_core=3G
+#$ -j y
+#$ -o /projectnb/siggers/kimhun/viewer/logs/$JOB_NAME.o$JOB_ID
+#$ -wd /projectnb/siggers/kimhun/viewer
+set -euo pipefail
+
+export OMP_NUM_THREADS=${NSLOTS:-1}
+# caches into the project (env/activate.sh), node from .conda/; temp files stay in the job's own $TMPDIR
+source env/activate.sh
+
+echo "start $(date '+%F %T') host=$(hostname -s) job=$JOB_ID slots=${NSLOTS:-1} cwd=$PWD git=$(git rev-parse --short HEAD 2>/dev/null || echo none)"
+echo "os: $(cat /etc/redhat-release 2>/dev/null || uname -a)"
+
+echo "stage 1 install browsers $(date +%T)"
+/usr/bin/time -f "install: %e s wall, %M KB peak" npx playwright install chromium firefox
+
+echo "stage 2 run smoke tests $(date +%T)"
+set +e
+/usr/bin/time -f "e2e: %e s wall, %M KB peak" npx playwright test
+status=$?
+set -e
+echo "playwright exit status: $status"
+
+if [ "$status" -ne 0 ]; then
+  echo "stage 3 missing system libraries (if any) $(date +%T)"
+  for b in "$PLAYWRIGHT_BROWSERS_PATH"/chromium_headless_shell-*/chrome-*/headless_shell \
+           "$PLAYWRIGHT_BROWSERS_PATH"/firefox-*/firefox/firefox; do
+    [ -x "$b" ] && { echo "== $b"; ldd "$b" | grep "not found" || echo "(all libraries found)"; }
+  done
+fi
+
+echo "done $(date '+%F %T')"
+exit "$status"

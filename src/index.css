@@ -1,0 +1,98 @@
+:root {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+  color: #1f2328;
+  background: #ffffff;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color: #e6edf3;
+    background: #0d1117;
+  }
+}
+
+body {
+  margin: 0;
+}
+
+.app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.6rem;
+}
+
+.tagline {
+  margin: 0 0 1rem;
+  opacity: 0.8;
+}
+
+.dropzone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 140px;
+  border: 2px dashed #8c959f;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: center;
+  padding: 1rem;
+}
+
+.dropzone.dragging {
+  border-color: #0969da;
+  background: rgba(9, 105, 218, 0.08);
+}
+
+.dropzone input {
+  display: none;
+}
+
+.error {
+  color: #cf222e;
+}
+
+.tree,
+.tree ul {
+  list-style: none;
+  padding-left: 1.1rem;
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9rem;
+}
+
+.tree {
+  padding-left: 0;
+}
+
+.tree summary {
+  cursor: pointer;
+}
+
+.tree .meta {
+  opacity: 0.65;
+}
+
+.tree .encoding {
+  font-size: 0.8rem;
+  padding: 0 0.35rem;
+  border-radius: 4px;
+  background: rgba(130, 80, 223, 0.15);
+}
+
+footer {
+  margin-top: 2rem;
+  font-size: 0.8rem;
+  opacity: 0.6;
+}

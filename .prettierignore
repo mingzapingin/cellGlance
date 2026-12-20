@@ -1,0 +1,8 @@
+# hand-wrapped docs and generated / vendored files
+*.md
+package-lock.json
+dist/
+node_modules/
+.conda/
+.cache/
+logs/
