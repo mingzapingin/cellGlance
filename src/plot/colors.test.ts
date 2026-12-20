@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  CATEGORICAL,
+  legendOrder,
+  SCANPY_20,
   OTHER,
   categoryColors,
   categoryPalette,
@@ -14,20 +15,33 @@ import {
 } from './colors.ts'
 
 describe('categoryPalette', () => {
-  it('uses slots in category order for up to 8 categories', () => {
+  it("uses scanpy's default_20 in category order, as scanpy does", () => {
     const legend = categoryPalette(['a', 'b', 'c'], Int32Array.from([2, 2, 0, 1]), 'light')
-    expect(legend.map((e) => e.color)).toEqual(CATEGORICAL.light.slice(0, 3))
+    expect(legend.map((e) => e.color)).toEqual(['#1f77b4', '#ff7f0e', '#279e68'])
     expect(legend.map((e) => e.count)).toEqual([1, 1, 2])
+    const twenty = Array.from({ length: 20 }, (_, i) => `c${i}`)
+    const all = categoryPalette(
+      twenty,
+      Int32Array.from({ length: 20 }, (_, i) => i),
+      'dark',
+    )
+    expect(all.map((e) => e.color)).toEqual(SCANPY_20)
+    expect(all.some((e) => e.other)).toBe(false)
   })
 
-  it('with more than 8 categories, keeps slots for the 7 largest (in category order) and folds the rest', () => {
-    const cats = Array.from({ length: 10 }, (_, i) => `c${i}`)
-    // c9 is largest; c0, c1 and c2 are the smallest
-    const codes = Int32Array.from([9, 9, 9, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 0, 1, 2])
+  it('with more than 20 categories, keeps colours for the 20 largest (in category order) and folds the rest', () => {
+    const cats = Array.from({ length: 23 }, (_, i) => `c${i}`)
+    // c3..c22 have 2 cells each, c0, c1 and c2 one each
+    const codes = Int32Array.from([0, 1, 2, ...Array.from({ length: 20 }, (_, i) => [i + 3, i + 3]).flat()])
     const legend = categoryPalette(cats, codes, 'light')
     expect(legend.filter((e) => e.other).map((e) => e.label)).toEqual(['c0', 'c1', 'c2'])
-    expect(legend.filter((e) => !e.other).map((e) => e.color)).toEqual(CATEGORICAL.light.slice(0, 7))
+    expect(legend.filter((e) => !e.other).map((e) => e.color)).toEqual(SCANPY_20)
     expect(legend[0].color).toBe(OTHER.light)
+  })
+
+  it('lists the legend largest first, ties in category order', () => {
+    const legend = categoryPalette(['a', 'b', 'c', 'd'], Int32Array.from([1, 3, 3, 3, 2, 0, 2]), 'light')
+    expect(legendOrder(legend)).toEqual([3, 2, 0, 1])
   })
 
   it('prefers the colours stored in the file', () => {
@@ -40,8 +54,8 @@ describe('categoryColors', () => {
   it('colours codes, greys missing, and fades non-highlighted categories', () => {
     const legend = categoryPalette(['a', 'b'], Int32Array.from([0, 1]), 'light')
     const rgba = categoryColors(Int32Array.from([0, -1, 1]), legend, 'light')
-    expect(Array.from(rgba.slice(0, 4))).toEqual(hexToRgba(CATEGORICAL.light[0]))
-    expect(Array.from(rgba.slice(8, 12))).toEqual(hexToRgba(CATEGORICAL.light[1]))
+    expect(Array.from(rgba.slice(0, 4))).toEqual(hexToRgba(SCANPY_20[0]))
+    expect(Array.from(rgba.slice(8, 12))).toEqual(hexToRgba(SCANPY_20[1]))
     const hl = categoryColors(Int32Array.from([0, 1]), legend, 'light', 1)
     expect(hl[3]).toBe(90) // faded alpha for the other category
     expect(hl[7]).toBe(255)

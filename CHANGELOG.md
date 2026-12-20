@@ -15,8 +15,9 @@ M2, "first useful view". Tested on files written by anndata 0.6 to 0.14 and on a
 - Embedding tab, shown first when the file has a 2-D embedding in obsm (UMAP, t-SNE, spatial, PCA…): a WebGL
   scatter plot (deck.gl) that pans, zooms and names the cell under the pointer.
 - Colour by any obs column: categories get the colours stored in the file (`uns/<column>_colors`) when present,
-  otherwise a colour-blind-checked palette; beyond 8 categories the smaller ones are grey. Click a legend entry to
-  highlight that category. Numeric columns get a colour bar.
+  otherwise scanpy's 20-colour palette in the same order scanpy uses, so plots match scanpy's; beyond 20
+  categories the smaller ones are grey. The legend lists the largest categories first; click an entry to highlight
+  that category. Numeric columns get a colour bar.
 - Colour by a gene: search by var name or gene symbol (e.g. `feature_name`), values from X, raw or any layer.
   Zero values are grey and high values are drawn on top.
 - Fast gene switching on large files stored cell by cell (CSR): after the first gene, the app builds a

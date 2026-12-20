@@ -1,18 +1,43 @@
-// Point colours for the embedding plot. Palettes come from the dataviz skill's validated reference palette
-// (categorical slots in fixed order, a single-hue blue ramp for magnitude), stepped separately for dark mode.
+// Point colours for the embedding plot.
 //
-// Deviation from that skill, by design: it validates only 3 categorical slots for scatter plots and folds the rest
-// into "Other". Cell-type columns routinely have 10-40 categories, so we use the file's own colours
-// (uns/<col>_colors) when present, else 8 slots plus "Other"; identity never relies on colour alone (hover names
-// the category, clicking a legend entry highlights it, and the obs table is the table view).
+// Categories: scanpy's `default_20` palette (scanpy/plotting/palettes.py, BSD-3-Clause; derived from matplotlib's
+// tab20 / Vega category20), assigned in category order as scanpy does, so a file without stored colours looks like
+// its scanpy plots. Colours stored in the file (uns/<col>_colors) win. Beyond 20 categories the 20 largest keep
+// colours and the rest are grey "other". Researcher's decision 2026-12-20 (STATE.md). Twenty hues cannot all be told
+// apart, least of all with colour-blindness (the dataviz validator passes only 3 at once in a scatter plot), so
+// identity never relies on colour alone: hover names the category, clicking a legend entry highlights it, and the
+// obs table is the table view.
+//
+// Numbers: one blue ramp from the dataviz reference palette, stepped separately for dark mode.
 
 export type Mode = 'light' | 'dark'
 export type Rgba = [number, number, number, number]
 
-export const CATEGORICAL: Record<Mode, string[]> = {
-  light: ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'],
-  dark: ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'],
-}
+export const SCANPY_20 = [
+  '#1f77b4',
+  '#ff7f0e',
+  '#279e68',
+  '#d62728',
+  '#aa40fc',
+  '#8c564b',
+  '#e377c2',
+  '#b5bd61',
+  '#17becf',
+  '#aec7e8',
+  '#ffbb78',
+  '#98df8a',
+  '#ff9896',
+  '#c5b0d5',
+  '#c49c94',
+  '#f7b6d2',
+  '#dbdb8d',
+  '#9edae5',
+  '#ad494a',
+  '#8c6d31',
+]
+
+/** Points when nothing is chosen to colour by. */
+export const PLAIN: Record<Mode, string> = { light: '#257de0', dark: '#338ced' }
 
 /** Blue ramp (steps 100-700 of the reference palette), lightest first. */
 const BLUE = [
@@ -42,7 +67,7 @@ export const OTHER: Record<Mode, string> = { light: '#b8b8b8', dark: '#555555' }
 export const ZERO: Record<Mode, string> = { light: '#e4e4e4', dark: '#2c2c2c' }
 export const MISSING: Record<Mode, string> = { light: '#f0f0f0', dark: '#242424' }
 
-export const MAX_SLOTS = CATEGORICAL.light.length
+export const MAX_SLOTS = SCANPY_20.length
 
 export function hexToRgba(hex: string, alpha = 255): Rgba {
   const h = hex.replace('#', '')
@@ -58,8 +83,9 @@ export interface LegendEntry {
   other: boolean
 }
 
-/** Colour per category. File colours win; otherwise up to 8 slots in category order (colour follows the category,
- * never its rank), and with more than 8 categories the 7 largest keep slots and the rest are "Other". */
+/** Colour per category, indexed like `categories`. File colours win; otherwise the palette in category order
+ * (colour follows the category, never its rank); with more than 20 categories the 20 largest keep colours, still in
+ * category order, and the rest are "other". */
 export function categoryPalette(
   categories: string[],
   codes: Int32Array,
@@ -76,19 +102,24 @@ export function categoryPalette(
       other: false,
     }))
   }
-  const slots = CATEGORICAL[mode]
+  const slots = SCANPY_20
   let colored: Set<number>
   if (categories.length <= MAX_SLOTS) {
     colored = new Set(categories.map((_, i) => i))
   } else {
     const bySize = categories.map((_, i) => i).sort((a, b) => counts[b] - counts[a] || a - b)
-    colored = new Set(bySize.slice(0, MAX_SLOTS - 1))
+    colored = new Set(bySize.slice(0, MAX_SLOTS))
   }
   let slot = 0
   return categories.map((label, i) => {
     if (!colored.has(i)) return { label, color: OTHER[mode], count: counts[i], other: true }
     return { label, color: slots[slot++], count: counts[i], other: false }
   })
+}
+
+/** Category indices for the legend: most cells first (ties in category order). */
+export function legendOrder(entries: LegendEntry[]): number[] {
+  return entries.map((_, i) => i).sort((a, b) => entries[b].count - entries[a].count || a - b)
 }
 
 /** RGBA per point from category codes. With `highlight` set, every other category is drawn as faint "Other". */

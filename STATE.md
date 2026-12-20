@@ -20,10 +20,12 @@ M2 progress (2026-12-20):
 - Done (D1, M3 essentials): Copy diagnostics (structure only; unit test checks no cell/gene/category names or file
   name leak), commit hash in footer, issue templates, Dependabot (weekly, npm + actions). Byte sizes now SI units;
   the 1 GB warning threshold stays at 1024^3 bytes so the tested 1.0 GB file sits below it.
-- Palette: dataviz reference palette. Validator (2026-12-20) on this app's surfaces: light and dark pass every
-  check on adjacent pairs; with all pairs (scatter), only 3 slots pass, as the reference documents. We use 8 slots
-  plus grey "Other" anyway because cell-type columns routinely exceed 3; mitigations: file colours win when
-  present, legend click highlights one category, hover names the category, the obs table is the table view.
+- Palette (changed at the checkpoint, see Decisions): categories use scanpy's `default_20` in category order, as
+  scanpy assigns it; > 20 categories: the 20 largest keep colours, the rest grey "other". The 20 hex values were
+  checked against scanpy 1.10.x `plotting/palettes.py` applied to matplotlib's `_tab20_data` (2026-12-20: match).
+  Not colour-blind safe as a set (the dataviz validator passes 3 slots at once for scatter); mitigations: file
+  colours win, legend click highlights one category, hover names it, the obs table is the table view. Legend
+  lists categories by cell count, largest first. Numbers: blue ramp from the dataviz reference palette.
 - Unit tests: 237 pass, 10 skipped (CSC copy on non-CSR files), ~1.2 s. Gene reads checked against manifest column
   sums for all 28 fixtures; copy equals direct reads; X_umap coordinates checked (manifests regenerated, job 9340182).
 - 1 GB file, gene colouring (job 9340280, `results/m2/large_gene.{chromium,firefox}.json`; Chromium / Firefox):
@@ -152,8 +154,9 @@ first load feels slow (lazy-load the worker on first drop).
 
 - **M2 checkpoint decisions (2026-12-20, researcher: "it works", no picks given, so the recommendations):**
   (1) first gene on large CSR files (~21 s) ships as is; speeding it up is a later milestone (parallel scan in
-  workers, or folding the first gene into the copy's first pass). (2) Categorical colours: 8 slots + grey "other",
-  file colours first (deviation from the 3-slot scatter limit, mitigated as recorded under M2 progress).
+  workers, or folding the first gene into the copy's first pass). (2) Categorical colours: first recorded as 8 slots + grey
+  "other"; the researcher then asked what that meant and chose **scanpy style, up to 20 colours**, with the
+  legend sorted largest first (2026-12-20). The earlier 8-slot choice should have been asked, not defaulted.
   (3) No public announcement at v0.1.0: share with the lab and a few users first; revisit at M3 with feedback.
 
 ## Open decisions (recommendation first)

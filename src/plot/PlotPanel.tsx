@@ -7,12 +7,13 @@ import { BOOL_MISSING, type AnnDataSummary, type ColumnData, type DataFrameTable
 import type { CopyState } from '../h5/messages'
 import { formatBytes, formatCount } from '../ui/format'
 import {
-  CATEGORICAL,
   categoryColors,
   categoryOrder,
   categoryPalette,
   continuousColors,
   hexToRgba,
+  legendOrder,
+  PLAIN,
   scaleOf,
   SEQUENTIAL,
   valueOrder,
@@ -183,7 +184,7 @@ export default function PlotPanel({ api }: { api: PlotApi }) {
   const view = useMemo(() => {
     const n = emb?.state === 'ready' ? emb.n : 0
     const plain = () => {
-      const c = hexToRgba(CATEGORICAL[mode][0], 200)
+      const c = hexToRgba(PLAIN[mode], 200)
       const out = new Uint8Array(n * 4)
       for (let i = 0; i < n; i++) out.set(c, i * 4)
       return out
@@ -408,24 +409,27 @@ function Legend({
   return (
     <div className="legend" aria-label="Legend">
       <p className="meta">
-        {fromFile ? 'Colours from the file. ' : ''}Click a category to highlight it.
+        {fromFile ? 'Colours from the file. ' : ''}Largest first. Click a category to highlight it.
         {others > 0 && ` ${others} smaller categories are shown in grey ("other").`}
       </p>
       <ul>
-        {entries.map((e, i) => (
-          <li key={e.label}>
-            <button
-              type="button"
-              aria-pressed={highlight === i}
-              onClick={() => onToggle(i)}
-              className={highlight !== null && highlight !== i ? 'dim' : ''}
-            >
-              <span className="swatch" style={{ background: e.color }} />
-              {e.label}
-              <span className="meta"> {formatCount(e.count)}</span>
-            </button>
-          </li>
-        ))}
+        {legendOrder(entries).map((i) => {
+          const e = entries[i]
+          return (
+            <li key={e.label}>
+              <button
+                type="button"
+                aria-pressed={highlight === i}
+                onClick={() => onToggle(i)}
+                className={highlight !== null && highlight !== i ? 'dim' : ''}
+              >
+                <span className="swatch" style={{ background: e.color }} />
+                {e.label}
+                <span className="meta"> {formatCount(e.count)}</span>
+              </button>
+            </li>
+          )
+        })}
       </ul>
     </div>
   )

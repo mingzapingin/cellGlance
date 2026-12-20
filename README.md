@@ -40,7 +40,8 @@ manual and size testing are listed with checksums and licences in `fixtures/real
 ## Acknowledgements
 
 HDF5 reading uses [h5wasm](https://github.com/usnistgov/h5wasm), developed at the National Institute of Standards
-and Technology (NIST).
+and Technology (NIST). Category colours are [scanpy](https://github.com/scverse/scanpy)'s `default_20` palette
+(BSD-3-Clause), itself derived from matplotlib's tab20, so plots match scanpy's.
 
 ## Licence
 
