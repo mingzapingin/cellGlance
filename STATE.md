@@ -39,8 +39,9 @@ first load feels slow (lazy-load the worker on first drop).
 1. Researcher tries the local build (preview server on scc1, reached by SSH tunnel; see session notes).
 2. (done) D3: GitHub Pages.
 3. (done) Researcher created https://github.com/mingzapingin/cellGlance (public, empty, 2026-12-20).
-   Still needed: Settings → Pages → Source: GitHub Actions (not enabled at 2026-12-20 check); then the agent pushes
-   `main` (SSH from SCC authenticates as mingzapingin).
+   Remote `origin` = git@github.com:mingzapingin/cellGlance.git (added 2026-12-20; SSH from SCC authenticates as
+   mingzapingin). Still needed: Settings → Pages → Source: GitHub Actions (not enabled at 2026-12-20 check).
+   **The researcher pushes** (decision 2026-12-20): the agent stages and commits only, never pushes.
 4. CI green → site live → move CHANGELOG Unreleased to 0.0.1 → tag `v0.0.1` → push tag.
 
 ## Decisions
@@ -59,8 +60,9 @@ first load feels slow (lazy-load the worker on first drop).
 - 2026-12-20 (D5, researcher): name **cellGlance** (repo `mingzapingin/cellGlance`, npm package `cellglance`, free
   on npm 2026-12-20; replaces the interim `h5ad-viewer`). Site URL https://mingzapingin.github.io/cellGlance/.
   The local folder stays `/projectnb/siggers/kimhun/viewer` (SCC-A1 start path unchanged).
-- 2026-12-20 (researcher): run the app locally first; then the researcher creates the GitHub repo and the agent adds
-  the remote and pushes (push = first deploy, only on the researcher's go-ahead).
+- 2026-12-20 (researcher): run the app locally first (done: both sample files open in the researcher's browser via
+  SSH tunnel), then the researcher creates the GitHub repo. Agent stages, commits and sets the remote; **the
+  researcher does every push** (push to `main` = deploy).
 - 2026-12-20 (D3, researcher): hosting on GitHub Pages via GitHub Actions. Move to Cloudflare Pages only if
   threaded WASM (COOP/COEP headers) or PR preview URLs become necessary.
 - 2026-12-20: Vite `base: './'` (relative asset paths) so the build works under any Pages sub-path, whatever the
