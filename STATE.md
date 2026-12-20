@@ -34,7 +34,10 @@ M2 progress (2026-12-20):
 - Open question for the checkpoint: the first gene on a big CSR file takes ~21 s in the browser (3x Node). Options
   for later: read the scan in parallel workers, fold the first gene into the copy's first pass, or tell users the
   first gene is slow (the status line already says "full scan").
-- 2026-12-20 13:35: **at the v0.1.0 checkpoint.** Lint clean, 238 unit tests pass, 16/16 browser tests (job
+- Researcher's laptop check (2026-12-20, Mac, Chrome 154, local preview of 2c6a9ed over SSH tunnel), 1 GB file:
+  "works as intended"; Copy diagnostics output pasted back holds structure only (no gene, cell or category names,
+  no file name). Exit criterion met. **Released as `v0.1.0`** (tag local; researcher pushes `main` and the tag).
+- 2026-12-20 13:35: at the v0.1.0 checkpoint. Lint clean, 238 unit tests pass, 16/16 browser tests (job
   9340395), build OK, CHANGELOG under [Unreleased]. Waiting for the researcher's laptop check, then version bump,
   tag `v0.1.0`, researcher pushes. Open at the checkpoint: announcement (whether/how), first-gene speed (above).
 
@@ -146,6 +149,12 @@ first load feels slow (lazy-load the worker on first drop).
   widely, or not yet. Not required for the release; it is how the "maintain a public tool" goal gets exercised.
 - 2026-12-20: Vite `base: './'` (relative asset paths) so the build works under any Pages sub-path, whatever the
   repo is called.
+
+- **M2 checkpoint decisions (2026-12-20, researcher: "it works", no picks given, so the recommendations):**
+  (1) first gene on large CSR files (~21 s) ships as is; speeding it up is a later milestone (parallel scan in
+  workers, or folding the first gene into the copy's first pass). (2) Categorical colours: 8 slots + grey "other",
+  file colours first (deviation from the 3-slot scatter limit, mitigated as recorded under M2 progress).
+  (3) No public announcement at v0.1.0: share with the lab and a few users first; revisit at M3 with feedback.
 
 ## Open decisions (recommendation first)
 - **D2. Where the dev server runs.**
