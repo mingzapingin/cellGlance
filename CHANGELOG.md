@@ -22,6 +22,7 @@ M2, "first useful view".
 - "Copy diagnostics" button: puts the file's structure (keys, dtypes, shapes; no values, names or file name) on the
   clipboard for bug reports.
 - Issue templates on GitHub, and the build's commit in the footer.
+- A clear message when the browser has WebGL 2 turned off (the plot needs it; the other tabs do not).
 
 ### Changed
 

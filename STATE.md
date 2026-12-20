@@ -34,7 +34,9 @@ M2 progress (2026-12-20):
 - Open question for the checkpoint: the first gene on a big CSR file takes ~21 s in the browser (3x Node). Options
   for later: read the scan in parallel workers, fold the first gene into the copy's first pass, or tell users the
   first gene is slow (the status line already says "full scan").
-- Next: e2e after the WebGL fix (job 9340389), CHANGELOG, v0.1.0 checkpoint.
+- 2026-12-20 13:35: **at the v0.1.0 checkpoint.** Lint clean, 238 unit tests pass, 16/16 browser tests (job
+  9340395), build OK, CHANGELOG under [Unreleased]. Waiting for the researcher's laptop check, then version bump,
+  tag `v0.1.0`, researcher pushes. Open at the checkpoint: announcement (whether/how), first-gene speed (above).
 
 M1 progress (2026-12-20):
 - Done: reader `src/anndata/read.ts` (layouts < 0.7, 0.7, >= 0.8); 28 synthetic fixtures from anndata 0.6.22.post1,
@@ -165,7 +167,9 @@ first load feels slow (lazy-load the worker on first drop).
 - 9340280 (13:23, same, after the fix, commit 83331d1): scc-pi1, exit 1. Chromium: all passed. Firefox: timings
   written but the test failed on a page error: headless Firefox on a GPU-less node refuses WebGL 2, and the plot
   stayed blank with no message. Fixed (message shown; tests enable Firefox's software WebGL).
-- 9340389 (13:28, `jobs/playwright.qsub`): e2e after the WebGL fix.
+- 9340389 (13:28, `jobs/playwright.qsub`): Firefox plot tests failed: `webgl.force-enabled` does not give
+  headless Firefox WebGL 2 on SCC nodes; the new message showed correctly. Tests now branch on WebGL 2.
+- 9340395 (13:32, same): **16/16 passed (chromium + firefox)**, 19 s wall, exit 0.
 - 9340060 (2026-12-20 12:26, `jobs/make_fixtures.qsub`): built 5 envs and fixtures, scc-pi1, ~5 min, exit 0.
   conda create 24-59 s and pip 22-37 s per env.
 - 9340087 (12:34, same, after the layers[None] manifest fix): envs reused, ~1.5 min, exit 0. 28 fixtures, 1.8 MB.
