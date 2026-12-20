@@ -1,12 +1,15 @@
 # State
 
 ## Current step
-**M0 done 2026-12-20** pending the `v0.0.1` tag push by the researcher. Site live at
-https://mingzapingin.github.io/cellGlance/ (first push 2026-12-20 by the researcher; CI run 50655211219 on dd3bdd9:
-check, e2e and deploy all green; page, CSS and worker served, HTTP 200). Next: M1 (read the file), after the
-researcher confirms scope.
+**M0 done 2026-12-20: `v0.0.1` released.** Site live at https://mingzapingin.github.io/cellGlance/ (page, CSS and
+worker served, HTTP 200). Pushes by the researcher. CI runs, all green:
+- 50655211219 (push `main`, dd3bdd9): check, e2e, deploy success (first deploy).
+- 50655562596 (push `main`, bd7a7b1 "Release 0.0.1"): success (redeploy).
+- 50655754167 (push tag `v0.0.1`, bd7a7b1): check, e2e success; deploy skipped (tags do not deploy, by design).
 
-Done locally (commit a2feaff and after):
+**Next: M1 (read the file).** Scope options put to the researcher 2026-12-20; awaiting choice.
+
+M0 contents (commit a2feaff and after):
 - Node toolchain: Node 26.15.1 LTS in `.conda/` (D1 option 1). `env/make_node_env.sh` recreates it; `.nvmrc` pins
   the same version for CI. `source env/activate.sh` puts it on PATH.
 - Vite 8 + React 19 + TypeScript app (create-vite 9.4.1, react-ts). Page: drop or pick a file → Web Worker mounts it
@@ -15,8 +18,8 @@ Done locally (commit a2feaff and after):
   (`tests/tinyFile.ts`). Browser smoke tests (Playwright, `e2e/smoke.spec.ts`): open file, tree shown, no
   cross-origin requests; non-HDF5 file gives an error.
 - CI workflow `.github/workflows/ci.yml`: lint, unit tests, build, Playwright (chromium + firefox); deploy `dist/` to
-  GitHub Pages on push to `main`. Not yet run (no remote).
-- README (privacy, dev commands, h5wasm/NIST acknowledgement), CHANGELOG (Unreleased section for 0.0.1).
+  GitHub Pages on push to `main`. Release tags run check + e2e only.
+- README (privacy, dev commands, h5wasm/NIST acknowledgement), CHANGELOG (0.0.1), MIT LICENSE.
 
 Login-node timings (first runs, 2026-12-20, scc1): conda env create < 1 min; `npm install` 4.8 s wall (28
 packages, then +h5wasm 1.1 s, +vitest/prettier 2.3 s; node_modules 69 MB); `npm test` 2.2 s wall; `npm run build`
@@ -37,15 +40,11 @@ Real public files (git-ignored, recorded in `fixtures/real.csv`; walker run on b
 Build size: main JS 221 kB (69 kB gzip); worker 4.8 MB (h5wasm embeds its wasm as one JS file). Revisit at M1 if
 first load feels slow (lazy-load the worker on first drop).
 
-## Next (M0 remaining)
-1. Researcher tries the local build (preview server on scc1, reached by SSH tunnel; see session notes).
-2. (done) D3: GitHub Pages.
-3. (done) Researcher created https://github.com/mingzapingin/cellGlance (public, empty, 2026-12-20).
-   Remote `origin` = git@github.com:mingzapingin/cellGlance.git (added 2026-12-20; SSH from SCC authenticates as
-   mingzapingin). Still needed: Settings → Pages → Source: GitHub Actions (not enabled at 2026-12-20 check).
-   **The researcher pushes** (decision 2026-12-20): the agent stages and commits only, never pushes.
-4. (done) CI green, site live, CHANGELOG 0.0.1, tag `v0.0.1` created locally. Researcher pushes:
-   `git push origin main` and `git push origin v0.0.1`.
+## Repo and release workflow
+- Remote `origin` = git@github.com:mingzapingin/cellGlance.git (SSH from SCC authenticates as mingzapingin).
+  GitHub Pages source: GitHub Actions.
+- **The researcher does every push** (decision 2026-12-20); the agent stages, commits and tags only.
+- Release = CHANGELOG section + annotated tag `vX.Y.Z` on `main`; researcher pushes `main` (deploys) and the tag.
 
 ## Decisions
 - 2026-12-20: Build the general drag-and-drop h5ad viewer first; the 3D serial-section viewer becomes a later mode
