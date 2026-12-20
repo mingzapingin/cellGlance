@@ -7,8 +7,8 @@ worker served, HTTP 200). Pushes by the researcher. CI runs, all green:
 - 50655562596 (push `main`, bd7a7b1 "Release 0.0.1"): success (redeploy).
 - 50655754167 (push tag `v0.0.1`, bd7a7b1): check, e2e success; deploy skipped (tags do not deploy, by design).
 
-**M1 (read the file) done 2026-12-20: `v0.0.2` tagged locally**, waiting for the researcher to push `main` and the
-tag. Scope A1 B1 C1 D1 (Decisions, 2026-12-20). Next: M2 (first useful view), after the researcher confirms scope;
+**M1 (read the file) done 2026-12-20: `v0.0.2` released** (researcher pushed `main` and tag 6c17766; CI runs
+50659768694 (main, deploy) and 50659770998 (tag) green; live site serves version 0.0.2 and the LZF plugin). Scope A1 B1 C1 D1 (Decisions, 2026-12-20). Next: M2 (first useful view), after the researcher confirms scope;
 it starts from the CSR finding below.
 
 M1 progress (2026-12-20):
