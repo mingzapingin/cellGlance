@@ -76,10 +76,18 @@ test('colours a large file: embedding, a categorical column, genes before and af
 
   const t0 = Date.now()
   await page.locator('input[type=file]').setInputFiles(LARGE!)
-  const plot = page.getByRole('img', { name: /scatter plot of/ })
-  await expect(plot.locator('canvas')).toBeAttached({ timeout: 300_000 })
-  const plotLabel = await plot.getAttribute('aria-label')
-  const embeddingMs = Date.now() - t0
+  await expect(page.getByRole('tab', { name: 'embedding' })).toBeVisible({ timeout: 300_000 })
+  const webgl = (await page.evaluate("!!document.createElement('canvas').getContext('webgl2')")) as boolean
+  let plotLabel: string | null = null
+  let embeddingMs: number | null = null
+  if (webgl) {
+    const plot = page.getByRole('img', { name: /scatter plot of/ })
+    await expect(plot.locator('canvas')).toBeAttached({ timeout: 300_000 })
+    plotLabel = await plot.getAttribute('aria-label')
+    embeddingMs = Date.now() - t0
+  } else {
+    await expect(page.getByRole('alert')).toContainText('WebGL 2')
+  }
 
   // first categorical column offered
   const t1 = Date.now()
@@ -123,6 +131,7 @@ test('colours a large file: embedding, a categorical column, genes before and af
     git_commit: process.env.GIT_COMMIT ?? null,
     input: { file: basename(LARGE!), sha256: process.env.LARGE_SHA256 ?? null },
     browser: `${browserName} ${browser.version()}`,
+    webgl2: webgl,
     plot: plotLabel,
     embedding_ms: embeddingMs,
     obs_colour_column: column,

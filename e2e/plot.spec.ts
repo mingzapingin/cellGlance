@@ -15,9 +15,16 @@ for (const file of ['ad0.14.0_csr.h5ad', 'ad0.6.22.post1_csr.h5ad', 'ad0.10.9_cs
     await page.locator('input[type=file]').setInputFiles(FIXTURES + file)
 
     await expect(page.getByRole('tab', { name: 'embedding' })).toHaveAttribute('aria-selected', 'true')
-    const plot = page.getByRole('img', { name: /X_umap scatter plot of 40 cells/ })
-    await expect(plot).toBeVisible()
-    await expect(plot.locator('canvas')).toBeAttached()
+    // headless Firefox on a GPU-less machine has no WebGL 2: then the plot must say so, and the rest still works
+    const webgl = await page.evaluate("!!document.createElement('canvas').getContext('webgl2')")
+    testInfo.annotations.push({ type: 'webgl2', description: String(webgl) })
+    if (webgl) {
+      const plot = page.getByRole('img', { name: /X_umap scatter plot of 40 cells/ })
+      await expect(plot).toBeVisible()
+      await expect(plot.locator('canvas')).toBeAttached()
+    } else {
+      await expect(page.getByRole('alert')).toContainText('WebGL 2')
+    }
 
     await page.getByLabel('Colour by obs column').selectOption('cell_type')
     const legend = page.getByLabel('Legend')
@@ -40,7 +47,7 @@ for (const file of ['ad0.14.0_csr.h5ad', 'ad0.6.22.post1_csr.h5ad', 'ad0.10.9_cs
     })
 
     await page.getByRole('combobox', { name: 'Embedding' }).selectOption('spatial')
-    await expect(page.getByRole('img', { name: /spatial scatter plot/ })).toBeVisible()
+    if (webgl) await expect(page.getByRole('img', { name: /spatial scatter plot/ })).toBeVisible()
     expect(errors).toEqual([])
     // nothing leaves the page's own origin (deck.gl included: no CDN workers or fonts)
     const origin = new URL(page.url()).origin
