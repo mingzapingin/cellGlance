@@ -27,8 +27,12 @@ Browsers live in `.cache/ms-playwright` (~600 MB, git-ignored).
 Build size: main JS 221 kB (69 kB gzip); worker 4.8 MB (h5wasm embeds its wasm as one JS file). Revisit at M1 if
 first load feels slow (lazy-load the worker on first drop).
 
-## Checkpoint questions (for the researcher)
-See the session summary; answers go into Decisions below.
+## Next (M0 remaining)
+1. Researcher tries the local build (preview server on scc1, reached by SSH tunnel; see session notes).
+2. D3 hosting choice (GitHub Pages recommended; workflow written for it).
+3. Researcher creates an empty public GitHub repo `h5ad-viewer` (no README/licence/gitignore) and sets
+   Settings → Pages → Source: GitHub Actions; agent adds the remote and pushes `main` on the go-ahead.
+4. CI green → site live → move CHANGELOG Unreleased to 0.0.1 → tag `v0.0.1` → push tag.
 
 ## Decisions
 - 2026-12-20: Build the general drag-and-drop h5ad viewer first; the 3D serial-section viewer becomes a later mode
@@ -42,6 +46,11 @@ See the session summary; answers go into Decisions below.
   fewer, same role. Prettier kept for formatting (Markdown excluded: docs are hand-wrapped).
 - 2026-12-20: Playwright added at M0 rather than M2, to test the worker/WORKERFS path in real browsers and to
   answer the plan's "does Playwright run on SCC" check.
+- 2026-12-20 (D4, researcher): code licence MIT. `LICENSE` added (copyright line "Kimhun", from git user.name).
+- 2026-12-20 (D5, researcher): name `h5ad-viewer` for now (repo and package name; free on npm 2026-12-20).
+  Final name still open before `v0.1.0`; a rename after Pages is live changes the public URL once.
+- 2026-12-20 (researcher): run the app locally first; then the researcher creates the GitHub repo and the agent adds
+  the remote and pushes (push = first deploy, only on the researcher's go-ahead).
 - 2026-12-20: Vite `base: './'` (relative asset paths) so the build works under any Pages sub-path, whatever the
   repo is called.
 
@@ -53,11 +62,6 @@ See the session summary; answers go into Decisions below.
 - **D3. Hosting.**
   1. GitHub Pages + GitHub Actions (recommended: one account, simplest) — the workflow is written for this.
   2. Cloudflare Pages (PR preview URLs and custom headers; more setup)
-- **D4. Licence for the code.** 1. MIT (recommended: permissive, usual for viewers) 2. BSD-3-Clause 3. GPL-3.0.
-  No LICENSE file until decided. (h5wasm's NIST licence is permissive and asks for acknowledgement: done in README.)
-- **D5. Name.** `viewer` is a placeholder; pick a name before M2 (`v0.1.0` announcement). Check that it is free on
-  GitHub and npm. The GitHub repo name sets the Pages URL (`<user>.github.io/<repo>/`), so choosing it at M0
-  avoids a URL change later.
 - **D6. MCP row (SCC-A3).** This repo needs a row in `scc-controls/mcp/repos.yaml`, written by the scc-controls
   owner. Recommended: `paperclip: "no", literature: allowed` (a software project; web docs are enough).
 

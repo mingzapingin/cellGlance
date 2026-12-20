@@ -1,4 +1,4 @@
-# viewer (working name)
+# h5ad-viewer (working name)
 
 Open an `.h5ad` file in your browser and explore it: embeddings, metadata, gene expression. Nothing is uploaded;
 the file never leaves your computer.
@@ -31,3 +31,7 @@ run `npm run e2e` through `jobs/playwright.qsub`, not on a login node.
 
 HDF5 reading uses [h5wasm](https://github.com/usnistgov/h5wasm), developed at the National Institute of Standards
 and Technology (NIST).
+
+## Licence
+
+MIT, see `LICENSE`.
