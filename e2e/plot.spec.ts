@@ -7,14 +7,8 @@ const FIXTURES = fileURLToPath(new URL('../fixtures/synthetic/', import.meta.url
 
 for (const file of ['ad0.14.0_csr.h5ad', 'ad0.6.22.post1_csr.h5ad', 'ad0.10.9_csc.h5ad']) {
   test(`embedding: colour by cell_type and by a gene (${file})`, async ({ page }, testInfo) => {
-    const foreign: string[] = []
-    page.on('request', (r) => {
-      if (
-        !r.url().startsWith(new URL(page.url() || 'http://127.0.0.1:4173').origin) &&
-        !/^(data|blob):/.test(r.url())
-      )
-        foreign.push(r.url())
-    })
+    const requests: string[] = []
+    page.on('request', (r) => requests.push(r.url()))
     await page.goto('/')
     await page.locator('input[type=file]').setInputFiles(FIXTURES + file)
 
@@ -45,6 +39,8 @@ for (const file of ['ad0.14.0_csr.h5ad', 'ad0.6.22.post1_csr.h5ad', 'ad0.10.9_cs
 
     await page.getByRole('combobox', { name: 'Embedding' }).selectOption('spatial')
     await expect(page.getByRole('img', { name: /spatial scatter plot/ })).toBeVisible()
-    expect(foreign).toEqual([])
+    // nothing leaves the page's own origin (deck.gl included: no CDN workers or fonts)
+    const origin = new URL(page.url()).origin
+    expect(requests.filter((u) => !u.startsWith(origin) && !/^(data|blob):/.test(u))).toEqual([])
   })
 }

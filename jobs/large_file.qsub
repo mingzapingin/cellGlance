@@ -41,7 +41,7 @@ if [[ " $STAGES " == *" browser "* ]]; then
   echo "stage browser: open in chromium + firefox $(date +%T)"
   # Firefox needs the conda env's newer libstdc++ (see jobs/playwright.qsub)
   LARGE_H5AD="$FILE" LARGE_RESULTS_DIR=${RESULTS_DIR:-results/m2} LD_LIBRARY_PATH="$PWD/.conda/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
-    /usr/bin/time -f "playwright: %e s wall, %M KB peak" npx playwright test e2e/large.spec.ts --reporter=list || status=1
+    /usr/bin/time -f "playwright: %e s wall, %M KB peak" npx playwright test e2e/large.spec.ts --reporter=list --output=test-results/large || status=1
 fi
 
 echo "done $(date '+%F %T') status=$status"

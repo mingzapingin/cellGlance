@@ -34,7 +34,7 @@ echo "stage 2 run smoke tests $(date +%T)"
 # The .conda env's libstdc++ (from conda-forge, pulled in by nodejs) is newer.
 set +e
 LD_LIBRARY_PATH="$PWD/.conda/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
-  /usr/bin/time -f "e2e: %e s wall, %M KB peak" npx playwright test
+  /usr/bin/time -f "e2e: %e s wall, %M KB peak" npx playwright test --output=test-results/e2e
 status=$?
 set -e
 echo "playwright exit status: $status"
