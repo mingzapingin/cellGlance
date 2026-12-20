@@ -192,7 +192,8 @@ def describe(adata):
         "var": describe_frame(adata.var),
         "obsm": obsm,
         "varm": sorted(str(k) for k in adata.varm.keys()),
-        "layers": sorted(str(k) for k in adata.layers.keys()),
+        # anndata >= 0.14 lists X itself as layers[None]; only named layers are stored under /layers
+        "layers": sorted(str(k) for k in adata.layers.keys() if k is not None),
         "raw": None if adata.raw is None else {"n_vars": int(adata.raw.n_vars)},
         "uns_keys": sorted(str(k) for k in adata.uns.keys()),
     }
