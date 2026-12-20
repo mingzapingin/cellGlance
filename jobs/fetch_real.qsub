@@ -1,0 +1,37 @@
+#!/bin/bash
+# Download one public test file into fixtures/real/ (git-ignored), check its size and print its sha256, for
+# fixtures/real.csv. Rules: SCC-C1..C5 in /projectnb/siggers/kimhun/shared/scc-controls/RULES.md
+#   qsub -v NAME=<name>,URL=<url>,SIZE=<bytes> jobs/fetch_real.qsub
+# If fixtures/real.csv already has a sha256 for NAME, the download must match it.
+#
+# Sizing basis (SCC-C3): network-bound; ~1 GB at >= 20 MB/s ~1 min, sha256 ~5 s per GB. Estimate x3 for my low
+#   estimates and slow links -> h_rt 20 min. Memory: streaming, < 100 MB -> 1 slot is enough, but SCC-D3 advises
+#   2 slots for dispatch; 2 x 1G.
+# Paths (SCC-C1): everything below is under /projectnb.
+#$ -P siggers
+#$ -N viewer-fetch
+#$ -pe omp 2
+#$ -l h_rt=00:20:00
+#$ -l mem_per_core=1G
+#$ -j y
+#$ -o /projectnb/siggers/kimhun/viewer/logs/$JOB_NAME.o$JOB_ID
+#$ -wd /projectnb/siggers/kimhun/viewer
+set -euo pipefail
+: "${NAME:?set NAME}" "${URL:?set URL}" "${SIZE:?set SIZE}"
+
+echo "start $(date '+%F %T') host=$(hostname -s) job=$JOB_ID git=$(git rev-parse --short HEAD)"
+mkdir -p fixtures/real
+out="fixtures/real/$NAME.h5ad"
+part="$out.part"
+echo "stage 1 download $(date +%T): $URL"
+/usr/bin/time -f "download: %e s wall" curl -sSfL --retry 3 -o "$part" "$URL"
+got=$(stat -c %s "$part")
+echo "size: $got (expected $SIZE)"
+if [ "$got" != "$SIZE" ]; then echo "SIZE MISMATCH"; command rm -f "$part"; exit 1; fi
+echo "stage 2 sha256 $(date +%T)"
+sha=$(sha256sum "$part" | cut -d' ' -f1)
+echo "sha256: $sha"
+want=$(awk -F, -v n="$NAME" '$1==n {print $5}' fixtures/real.csv)
+if [ -n "$want" ] && [ "$want" != "$sha" ]; then echo "SHA256 MISMATCH (registry: $want)"; exit 1; fi
+mv "$part" "$out"
+echo "done $(date '+%F %T') -> $out"
