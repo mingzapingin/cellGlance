@@ -31,17 +31,34 @@ function toNumbers(v: unknown): ArrayLike<number> {
   return v as ArrayLike<number>
 }
 
+type Mode = 'bigint-to-number' | 'int32-view'
+
+/** Index chunk as numbers. 'bigint-to-number' converts int64 values one by one (slow); 'int32-view' reads the low
+ * 32-bit words of little-endian int64 in place (valid while indices < 2^31, i.e. any real gene count). */
+function indexChunk(v: unknown, mode: Mode): { get: (k: number) => number; length: number } {
+  if (v instanceof BigInt64Array) {
+    if (mode === 'int32-view') {
+      const w = new Int32Array(v.buffer, v.byteOffset, v.length * 2)
+      return { get: (k) => w[2 * k], length: v.length }
+    }
+    const a = Float64Array.from(v, Number)
+    return { get: (k) => a[k], length: a.length }
+  }
+  const a = v as ArrayLike<number>
+  return { get: (k) => a[k], length: a.length }
+}
+
 /** Scan indices chunk by chunk; read the matching data chunk only when the chunk contains the gene. */
-function scanColumn(indptr: ArrayLike<number>, indices: Ds, data: Ds, gene: number, nnz: number) {
+function scanColumn(indptr: ArrayLike<number>, indices: Ds, data: Ds, gene: number, nnz: number, mode: Mode) {
   const values = new Float32Array(indptr.length - 1)
   let found = 0
   let row = 0
   for (let start = 0; start < nnz; start += CHUNK) {
     const end = Math.min(nnz, start + CHUNK)
-    const idx = toNumbers(indices.slice([[start, end]]))
+    const chunk = indexChunk(indices.slice([[start, end]]), mode)
     let chunkData: ArrayLike<number> | null = null
-    for (let k = 0; k < idx.length; k++) {
-      if (idx[k] !== gene) continue
+    for (let k = 0; k < chunk.length; k++) {
+      if (chunk.get(k) !== gene) continue
       const pos = start + k
       while (indptr[row + 1] <= pos) row++
       chunkData ??= toNumbers(data.slice([[start, end]]))
@@ -69,15 +86,19 @@ const indptr = toNumbers(indptrDs.value)
 const indptrMs = performance.now() - t
 
 const genes = [Math.floor(shape[1] / 2), Math.floor(shape[1] / 3)]
-const scans: { gene: number; ms: number; nonzero: number }[] = []
-for (let r = 0; r < REPEATS; r++) {
-  for (const gene of genes) {
-    t = performance.now()
-    const { found } = scanColumn(indptr, indices, data, gene, nnz)
-    scans.push({ gene, ms: Math.round(performance.now() - t), nonzero: found })
-    console.log(`scan gene ${gene} repeat ${r}: ${scans.at(-1)!.ms} ms, ${found} non-zero`)
+const MODES: Mode[] = ['int32-view', 'bigint-to-number']
+const scans: { mode: Mode; gene: number; ms: number; nonzero: number }[] = []
+for (const mode of MODES) {
+  for (let r = 0; r < (mode === 'int32-view' ? REPEATS : 1); r++) {
+    for (const gene of genes) {
+      t = performance.now()
+      const { found } = scanColumn(indptr, indices, data, gene, nnz, mode)
+      scans.push({ mode, gene, ms: Math.round(performance.now() - t), nonzero: found })
+      console.log(`scan ${mode} gene ${gene} repeat ${r}: ${scans.at(-1)!.ms} ms, ${found} non-zero`)
+    }
   }
 }
+const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]
 f.close()
 
 const indexBytes = indices.metadata.size
@@ -97,7 +118,9 @@ const result = {
   chunk_entries: CHUNK,
   indptr_read_ms: Math.round(indptrMs),
   scans,
-  median_scan_ms: [...scans.map((s) => s.ms)].sort((a, b) => a - b)[Math.floor(scans.length / 2)],
+  median_scan_ms: Object.fromEntries(
+    MODES.map((m) => [m, median(scans.filter((s) => s.mode === m).map((s) => s.ms))]),
+  ),
   // memory a full CSC copy would need (indices + data + indptr), for the M2 decision
   csc_copy_bytes: nnz * (indexBytes + dataBytes) + (shape[1] + 1) * 8,
   note: 'Node + h5wasm NODERAWFS; a browser (WORKERFS) will differ. Full scan reads every index once per gene.',
